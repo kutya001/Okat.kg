@@ -220,6 +220,8 @@ const SEED_DISHES = DISHES.map(d => ({ ...d }));
 const kitchen = id => KITCHENS.find(k => k.id === id),
   point = id => POINTS.find(p => p.id === id),
   dish = id => DISHES.find(d => d.id === id);
+/* заведение, которое клиенты видят: не на проверке и не скрыто */
+const seen = k => !k.status || k.status === 'active';
 /* подпись под названием блюда: вес и калории */
 const dishMeta = d => [d.w, d.kcal != null ? d.kcal + ' ккал' : ''].filter(Boolean).join(' · ');
 /* Вид блюда: «Плов чуйский» и «Плов узгенский» — это плов. Кухня может указать вид сама (d.kind),

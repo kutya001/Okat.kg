@@ -7,7 +7,7 @@ const DSORT = { price: 'Дешевле', rating: 'По рейтингу', near: 
 function dishGroups(q = '') {
   const me = point(S.me.pointId),
     groups = {};
-  for (const k of KITCHENS) {
+  for (const k of KITCHENS.filter(seen)) {
     if (!MENU[k.id].today.published) continue;
     const open = winState(k) === 'open',
       dist = distM(me, k);

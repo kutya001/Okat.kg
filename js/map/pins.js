@@ -35,7 +35,7 @@ function mapItems(mode) {
         })),
         { o: me, id: me.id, html: mePinIn(me, st.total), cls: 'me', box: [150, 74, 75, 40], top: true },
       ],
-      fit: [me, ...KITCHENS],
+      fit: [me, ...ks],
     };
   }
   const k = kitchen(S.kid),

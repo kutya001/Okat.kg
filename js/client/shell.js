@@ -53,7 +53,7 @@ function cSearch() {
       hints = KINDS.map(k => k[0]).filter(k => kinds.includes(k));
     return `<p class="cap">Сегодня готовят</p><div class="chips wrap">${hints.map(k => `<button class="chip" data-act="qSet" data-q="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
   }
-  const ks = KITCHENS.filter(k => (k.name + ' ' + TYPES[k.type].short).toLowerCase().includes(q)),
+  const ks = KITCHENS.filter(k => seen(k) && (k.name + ' ' + TYPES[k.type].short).toLowerCase().includes(q)),
     gs = dishGroups(q).sort((a, b) => a.rank - b.rank || b.offers.length - a.offers.length || a.from - b.from);
   if (!ks.length && !gs.length)
     return `<div class="blank"><div class="blank-em">🔎</div><b>Ничего не нашлось</b><button class="btn sec" data-act="qSet" data-q="">Сбросить</button></div>`;
@@ -69,7 +69,8 @@ function cSearch() {
   }${gs.length ? `<h2 class="cat-h">Блюда</h2><div class="dfeed found">${gs.map(groupCard).join('')}</div>` : ''}${homeCart()}`;
 }
 /* проходит ли заведение фильтр над лентой и картой */
-const byType = k => S.typeFilter === 'all' || (S.typeFilter === 'fav' ? !!S.fav[k.id] : k.type === S.typeFilter);
+const byType = k =>
+  seen(k) && (S.typeFilter === 'all' || (S.typeFilter === 'fav' ? !!S.fav[k.id] : k.type === S.typeFilter));
 const typeChips = () =>
   `<button class="chip ${S.typeFilter === 'all' ? 'on' : ''}" data-act="type" data-t="all">Все</button>` +
   (Object.keys(S.fav).length

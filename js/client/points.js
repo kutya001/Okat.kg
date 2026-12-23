@@ -7,9 +7,7 @@ SHEETS.addr = () => `<h2>Новый адрес</h2>
   <form class="form" id="addrForm" onsubmit="return false">
   <label class="fld"><small>Название</small><input name="nm" maxlength="40" placeholder="Офис, склад, школа" autocomplete="off"></label>
   <label class="fld"><small>Адрес</small><input name="ad" maxlength="80" placeholder="ул. Абдрахманова, 170" autocomplete="street-address"></label>
-  <label class="fld"><small>Рядом с</small><select name="near">${POINTS.filter(p => !p.custom)
-    .map(p => `<option value="${p.id}">${esc(p.name)}</option>`)
-    .join('')}</select></label>
+  ${pickBox()}
   <button type="button" class="btn pri block" data-act="addrSave">Сохранить</button></form>`;
 A.addrSave = () => {
   const f = $('#addrForm').elements,
@@ -20,18 +18,13 @@ A.addrSave = () => {
     (nm ? f.ad : f.nm).focus();
     return;
   }
-  /* точное место без сервера адресов не узнать — ставим метку рядом с выбранным зданием */
-  const b = point(f.near.value),
-    n = POINTS.filter(p => p.custom).length + 1,
-    id = 'c' + Date.now().toString(36);
+  const id = 'c' + Date.now().toString(36);
   POINTS.push({
     id,
     name: nm,
     addr: ad,
     custom: 1,
-    x: b.x + 34 * n,
-    y: b.y + 26,
-    ll: [b.ll[0] - 0.0007, b.ll[1] + 0.0011 * n],
+    ...pickPlace(),
   });
   toast('Адрес добавлен');
   A.setPoint({ id });

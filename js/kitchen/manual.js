@@ -78,6 +78,7 @@ SHEETS.knew = () => `<h2>Новое заведение</h2><form class="form" id
     .join('')}</select></label>
   <label class="fld"><small>Адрес</small><input name="ad" maxlength="80" autocomplete="off"></label>
   <label class="fld"><small>Телефон</small><input name="ph" type="tel" maxlength="20" placeholder="+996" autocomplete="off"></label>
+  ${pickBox()}
   <button type="button" class="btn pri block" data-act="knewSave">Создать</button></form>`;
 A.knewSave = () => {
   const f = $('#knewForm').elements,
@@ -95,9 +96,8 @@ A.knewSave = () => {
     em: TYPES[f.tp.value].icon,
     color: ['#5B6BD6', '#2E9E8F', '#C0653A'][n % 3],
     addr: ad,
-    x: 560 + ((n * 37) % 90),
-    y: 600,
-    ll: [42.8722, 74.6052 + (n % 5) * 0.0012],
+    ...pickPlace(),
+    status: 'pending', // до подтверждения клиенты его не видят
     phone: tel,
     ...def,
     def,
@@ -114,7 +114,7 @@ A.knewSave = () => {
   S.kid = id;
   S.role = 'kitchen';
   S.mdoc = null;
-  S.ktab = 'dishes';
+  S.ktab = 'dash';
   S.kpoint = 'all';
   S.sheet = null;
   toast('Готово. Добавьте блюда, затем меню на сегодня');

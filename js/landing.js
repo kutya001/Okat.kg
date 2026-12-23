@@ -24,10 +24,3 @@ document.getElementById('tray').addEventListener('click', e => {
   light(ME, b.dataset.d);
   tally.innerHTML = '<b>5 заказов</b> из здания, доставка бесплатно';
 });
-/* кто уже входил, попадает сразу в приложение, а не на регистрацию */
-try {
-  if (localStorage.getItem('okat.auth')) {
-    document.querySelectorAll('[data-app],[data-app-k]').forEach(a => (a.href = 'app/'));
-    document.querySelector('.top-in').textContent = 'Открыть';
-  }
-} catch (err) {}
