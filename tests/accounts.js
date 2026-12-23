@@ -159,7 +159,7 @@ const assert = (c, m) => {
   assert((await ev(() => S.ktab)) === 'clients', 'collapsed panel still navigates');
   await p.reload();
   await p.waitForTimeout(300);
-  await c('[data-act=start][data-role=kitchen]');
+  assert((await ev(() => S.started && S.role)) === 'kitchen', 'reload returns to the same screen');
   assert((await sideW()) === 68, 'collapsed state survives a reload');
   await c('[data-act=kside]');
   await p.waitForTimeout(400);

@@ -18,6 +18,11 @@ A.role = d => {
   S.map.sel = null;
   render();
 };
+C.auto = (d, el) => {
+  S.auto = el.checked;
+  if (S.auto) ORDERS.filter(o => o.clientId === 'me' && o.day === 0 && isActive(o)).forEach(autoKitchen);
+  render();
+};
 C.time = (d, el) => {
   S.time = el.value;
   render();
@@ -36,7 +41,6 @@ A.closeSheet = () => {
   S.sheet = null;
   render();
 };
-A.soon = () => toast('Эта часть появится на следующем шаге');
 A.zoom = d => {
   const el = $('#map'),
     m = el && S.map.real && LM[el.dataset.mode];
@@ -56,4 +60,3 @@ A.mapSel = d => {
   mapSelect(me || !d.id || S.map.sel === d.id ? null : d.id);
 };
 A.mapPick = d => mapSelect(d.id === 'me' ? null : d.id);
-A.reset = () => location.reload();

@@ -1,0 +1,485 @@
+/* ---------- уведомления, отмена, детали заказа ---------- */
+.topbar .rbtn .bdg {
+  position: absolute;
+  top: 2px;
+  right: 0;
+}
+.tb-q input::-webkit-search-cancel-button {
+  display: none;
+}
+#toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+}
+#toast.on:has(button) {
+  pointer-events: auto;
+}
+#toast button {
+  color: #a9beff;
+  font-weight: 600;
+  min-height: 32px;
+  margin: -6px 0;
+}
+.li.new {
+  background: var(--accent-soft);
+}
+.li small.li-t {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.li-w {
+  display: flex;
+  align-items: center;
+}
+.li-w + .li-w {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.li .sw {
+  flex: none;
+}
+.row.slim {
+  min-height: 44px;
+  padding-block: 7px;
+}
+.row.slim > small {
+  flex: none;
+}
+.row.clr {
+  justify-content: center;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.btn.pri.bad {
+  background: var(--bad);
+}
+.btn.stick {
+  position: sticky;
+  bottom: 0;
+}
+.tl {
+  list-style: none;
+  margin: 14px 4px 4px;
+}
+.tl li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  padding: 0 0 12px 22px;
+  font-size: 14.5px;
+  color: var(--ink2);
+}
+.tl li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.tl li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 5.5px;
+  top: 16px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--fill2);
+}
+.tl b {
+  font-weight: 500;
+}
+.tl .now {
+  color: var(--ink);
+}
+.tl .now b {
+  font-weight: 700;
+}
+.tl .bad::before {
+  background: var(--bad);
+}
+.tl span {
+  font-variant-numeric: tabular-nums;
+}
+.od-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.od-act .btn {
+  flex: 1;
+  min-height: 48px;
+}
+.o-h h3 button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.o-h h3 .ic {
+  color: var(--ink3);
+}
+.tkt-n:hover b,
+.c-num button:hover b {
+  color: var(--accent);
+}
+
+/* ---------- отзывы ---------- */
+.stars {
+  color: var(--warn);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.stars i {
+  color: var(--fill2);
+  font-style: normal;
+}
+.o-rate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.o-rate.ask span {
+  margin-right: auto;
+}
+.o-rate.ask button {
+  font-size: 25px;
+  line-height: 1;
+  width: 34px;
+  height: 40px;
+  margin: 0 -4px;
+  color: #cfd3da;
+}
+.o-rate.ask button:hover {
+  color: var(--warn);
+}
+.rate-s {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+.rate-s button {
+  font-size: 44px;
+  line-height: 1;
+  width: 54px;
+  height: 56px;
+  color: #cfd3da;
+  transition:
+    color 0.15s,
+    transform 0.12s;
+}
+.rate-s .on {
+  color: var(--warn);
+}
+.rate-s button:active {
+  transform: scale(0.9);
+}
+.rev {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+.card > .rev {
+  padding: 0;
+  margin: 0;
+}
+.rev header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rev header small {
+  margin-left: auto;
+  color: var(--ink3);
+  font-size: 13px;
+}
+.rev p {
+  margin-top: 5px;
+}
+.rev-r {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: var(--ink2);
+}
+.rev-r b {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
+.rv-sum {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.rv-sum > div:first-child b {
+  display: block;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 800;
+}
+.rv-sum small {
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.rv-bars {
+  flex: 1;
+  max-width: 420px;
+}
+.rv-bars div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.rv-bars i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--warn) 0 0) 0 / var(--w) 100% no-repeat var(--fill2);
+}
+.rv-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 10px;
+  align-items: start;
+  margin-top: 10px;
+}
+.rv-list .card {
+  margin: 0;
+}
+.rv-act {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* ---------- клиент ---------- */
+.peers.strip {
+  padding: 8px 12px;
+}
+.peers.strip > span:nth-child(2) {
+  min-width: 0;
+}
+.peers.strip b,
+.peers.strip small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.peers.strip b {
+  font-weight: 600;
+}
+.peers.strip small {
+  font-size: 13px;
+  color: var(--ink2);
+}
+.peers.strip .ava {
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+  flex: none;
+}
+.rbtn.fav.on {
+  color: var(--bad);
+}
+.rbtn.fav.on .ic,
+.chip.on .ic path[d^='M12 20.5'] {
+  fill: currentColor;
+}
+.kp-meta .rate {
+  font-size: inherit;
+}
+.kp-meta .rate u {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 6px;
+}
+.kdays {
+  max-width: 420px;
+  margin: 12px auto 4px;
+}
+.pb-r b.low {
+  color: var(--warn-ink);
+}
+.pb-r small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink2);
+}
+button.prof {
+  width: 100%;
+  text-align: left;
+}
+.prof > .ic {
+  color: var(--ink3);
+}
+
+/* ---------- кухня ---------- */
+.k-acts {
+  display: flex;
+  gap: 8px;
+}
+.k-acts .btn:first-child {
+  flex: 1;
+}
+.btn.ico.csv {
+  margin-left: auto;
+}
+.daytabs {
+  align-items: center;
+}
+.rbtn.sm {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.card-h .rbtn {
+  margin-left: 10px;
+}
+.pt-w {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pt-w .pt {
+  flex: 1;
+  min-width: 0;
+}
+.stopb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink3);
+  flex: none;
+}
+.stopb:hover {
+  background: var(--fill);
+  color: var(--bad);
+}
+.stopb.on {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.prow.stop .pn,
+.prow.stop .ph {
+  opacity: 0.45;
+}
+.lowm {
+  color: var(--bad);
+}
+.row.rt {
+  align-items: flex-start;
+}
+.row.rt small {
+  color: var(--ink2);
+}
+.row.rt small.cm {
+  color: var(--warn-ink);
+}
+.row.rt > .rt-r {
+  flex: none;
+}
+.rt-r b {
+  font-weight: 600;
+  font-size: 14px;
+}
+@media (max-width: 959px) {
+  .kcl-bar {
+    flex-flow: row wrap;
+  }
+  .kcl-bar .dq {
+    flex: 1 1 100%;
+  }
+  .kcl-bar .selw {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+}
+@media (min-width: 960px) {
+  .k-bar:not(.kcl-bar) .selw {
+    margin-left: auto;
+  }
+}
+
+/* сообщение не закрывает кнопки открытой шторки */
+body.lock #toast {
+  bottom: auto;
+  top: calc(16px + env(safe-area-inset-top));
+}
+/* второстепенные кнопки и метки, стоящие прямо на сером фоне */
+.k-acts .btn.sec,
+.daytabs .btn.sec,
+.sheet > .btn.sec,
+.k-tools .btn.sec,
+.c-shell > .btn.sec,
+.statline .tagc:not(.ok, .warn, .bad, .acc),
+.kp-tags .tagc:not(.ok, .warn, .bad) {
+  background: var(--card);
+}
+.tkt:has([data-act='refund']) {
+  opacity: 1;
+}
+.card-h .lg {
+  margin-left: auto;
+}
+@media (max-width: 959px) {
+  .k-bar:not(.kcl-bar) {
+    flex-flow: row wrap;
+  }
+  .k-bar .vseg {
+    flex: 1 1 100%;
+  }
+  .k-bar:not(.kcl-bar) .selw {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ---------- печать: только открытый лист ---------- */
+@media print {
+  body.lock #app,
+  body.lock #toast,
+  .sheet .btn,
+  .sheet-x {
+    display: none !important;
+  }
+  .sheet-bg,
+  .sheet {
+    position: static !important;
+    background: #fff !important;
+    max-height: none !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    animation: none !important;
+  }
+  body.lock {
+    overflow: visible !important;
+    position: static !important;
+    background: #fff;
+  }
+  .row {
+    break-inside: avoid;
+  }
+}

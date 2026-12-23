@@ -35,22 +35,34 @@ SHEETS.cdish = () => {
   ${d.tags && d.tags.length ? `<div class="ds-tags">${d.tags.map(t => `<span class="tagc ok">${TAGS[t]}</span>`).join('')}</div>` : ''}
   <div class="ds-buy">${addCtl(i, q, can)}${q > 0 ? `<button class="btn pri" data-act="checkout" data-id="${k.id}">В корзину</button>` : ''}</div>`;
 };
+/* ближайший будущий день, на который заведение уже опубликовало меню (0 — такого нет) */
+const nextMenu = kid =>
+  Object.keys(MENU[kid])
+    .map(Number)
+    .filter(d => d > 0 && MENU[kid][d].published && MENU[kid][d].items.length)
+    .sort((a, b) => a - b)[0] || 0;
 function cKitchen(id) {
   const k = kitchen(id),
-    m = MENU[id].today,
+    next = nextMenu(id),
+    day = S.kday && MENU[id][S.kday] && MENU[id][S.kday].published ? S.kday : 0,
+    m = MENU[id][day],
     p = point(S.me.pointId),
     n = pointStats(p.id).by[id] || 0;
-  const items = m.published ? menuItems(id) : [],
-    cart = S.carts[id] || {},
-    fp = dishFromPoint(id, p.id),
-    can = winState(k) === 'open' && m.published;
+  const items = m.published ? menuItems(id, day) : [],
+    cart = day ? {} : S.carts[id] || {},
+    fp = day ? {} : dishFromPoint(id, p.id),
+    can = !day && winState(k) === 'open' && m.published;
   const cats = CATS.filter(c => items.some(i => i.dish.cat === c.id)),
     cnt = cartCnt(id),
     total = cartSum(id),
     fee = feeFor(k, p.id),
     need = k.fee && k.freeFrom ? k.freeFrom - n : 0;
-  return `<p class="kp-meta"><span class="rate">${k.rating}</span> · ${TYPES[k.type].short} · ${esc(k.addr)}</p>
-  <div class="kp-tags">${m.published ? dueTag(k) : ''}<span class="tagc">${ic('truck', 14)}${k.dFrom}–${k.dTo}${fee ? ', ' + fee + ' сом' : ''}</span>${fee ? '' : `<span class="tagc ok">бесплатно</span>`}${peopleTag(n)}</div>
+  const days = next
+    ? `<div class="mseg kdays"><button class="${day ? '' : 'on'}" data-act="kday" data-d="0">Сегодня</button><button class="${day ? 'on' : ''}" data-act="kday" data-d="${next}">${shortDay(next)[0].toUpperCase() + shortDay(next).slice(1)}</button></div>`
+    : '';
+  return `<p class="kp-meta"><button class="rate" data-act="reviews" data-id="${id}" aria-label="Отзывы, рейтинг ${k.rating}">${k.rating}<u>${ratingCnt(k)} ${pl(ratingCnt(k), ['оценка', 'оценки', 'оценок'])}</u></button> · ${TYPES[k.type].short} · ${esc(k.addr)}</p>
+  <div class="kp-tags">${m.published ? (day ? `<span class="tagc">${ic('clock', 14)}заявки ${shortDay(day)} с ${m.from}</span>` : dueTag(k)) : ''}<span class="tagc">${ic('truck', 14)}${m.dFrom}–${m.dTo}${fee ? ', ' + fee + ' сом' : ''}</span>${fee ? '' : `<span class="tagc ok">бесплатно</span>`}${peopleTag(n)}</div>
+  ${days}
   ${can && need > 0 ? `<p class="kp-free">Ещё ${need} ${pl(need, P_ORD)} с вашей точки — доставка бесплатно</p>` : ''}
   ${m.published && m.note ? `<p class="kp-note">${esc(m.note)}</p>` : ''}
   ${!m.published ? `<div class="blank" style="margin-top:16px"><div class="blank-em">🍽️</div><b>Меню на сегодня ещё нет</b></div>` : ''}

@@ -58,6 +58,7 @@ function render(opt = {}) {
   lastDepth = depth;
   mapMount();
   navSync();
+  storeSoon();
 }
 /* шторка: появляется и исчезает с анимацией, а пока открыта — обновляется на месте */
 function renderSheet() {
@@ -75,12 +76,14 @@ function renderSheet() {
     setTimeout(() => cur.remove(), FX.off() ? 0 : 190);
   }
 }
-function toast(msg) {
+/* undo — функция отмены: тогда в сообщении появляется кнопка «Отменить» */
+function toast(msg, undo) {
   const t = $('#toast');
-  t.textContent = msg;
+  undoFn = undo || null;
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-act="undo">Отменить</button>' : ''}`;
   t.classList.add('on');
   clearTimeout(toastT);
-  toastT = setTimeout(() => t.classList.remove('on'), 3000);
+  toastT = setTimeout(() => t.classList.remove('on'), undo ? 6000 : 2600);
 }
 
 document.addEventListener('click', e => {

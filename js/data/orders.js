@@ -3,6 +3,8 @@
 const ORDERS = [];
 let ORD_SEQ = 100;
 const order = id => ORDERS.find(o => o.id === id);
+/* точка заказа; свой адрес клиент мог потом удалить */
+const pointOf = o => point(o.pointId) || { id: o.pointId, name: 'Адрес удалён', addr: '' };
 const isActive = o => ACTIVE.includes(o.status),
   isReal = o => REAL.includes(o.status);
 function mkOrder(a) {
@@ -32,7 +34,13 @@ function mkOrder(a) {
     paid: !!a.paid,
     /* чеки об оплате переводом: { img, t, sum, st }; st: wait — ждёт проверки, ok — принят, bad — отклонён.
        Пустой img — демонстрационный чек. Чеков может быть несколько: доплата после правки заказа */
-    receipts: a.receipt ? [{ img: a.receipt.img || '', t: a.receipt.t, sum: sum + fee, st: a.check || 'wait' }] : [],
+    receipts: a.receipt
+      ? [{ img: a.receipt.img || '', t: a.receipt.t, sum: a.receipt.sum || sum + fee, st: a.check || 'wait' }]
+      : [],
+    refunded: 0, // сколько кухня вернула клиенту
+    office: a.office || '', // этаж и офис
+    review: null, // id отзыва
+    manual: !!a.manual, // заказ внесла кухня (по телефону)
     edited: '', // когда клиент последний раз правил заявку
     change: null, // уточнение к принятому заказу: { items: { dishId: qty }, note, t, st: 'wait' | 'ok' | 'no' }
     comment: a.comment || '',
@@ -66,13 +74,13 @@ const waitRcpts = o => o.receipts.filter(r => r.st === 'wait');
 /* проверка чеков: wait — есть непроверенный, bad — последний отклонён, ok — всё проверено, '' — чеков нет */
 const checkOf = o => (!o.receipts.length ? '' : waitRcpts(o).length ? 'wait' : lastRcpt(o).st);
 const okSum = o => sumBy(o.receipts, r => (r.st === 'ok' ? r.sum : 0));
-const sentSum = o => sumBy(o.receipts, r => (r.st !== 'bad' ? r.sum : 0));
+const sentSum = o => sumBy(o.receipts, r => (r.st !== 'bad' ? r.sum : 0)) - (o.refunded || 0);
 /* сколько ещё нужно перевести и сколько переведено лишнего (после правки заказа) */
 const dueSum = o => (o.pay === 'cash' ? 0 : Math.max(0, o.total - sentSum(o)));
-const overSum = o => (o.pay === 'cash' ? 0 : Math.max(0, sentSum(o) - o.total));
+const overSum = o => (o.pay === 'cash' ? 0 : Math.max(0, sentSum(o) - (isActive(o) ? o.total : 0)));
 /* перевод оплачен, когда принятые чеки покрывают сумму; наличные кухня отмечает сама */
 function syncPay(o) {
-  if (o.pay !== 'cash') o.paid = okSum(o) > 0 && okSum(o) >= o.total;
+  if (o.pay !== 'cash') o.paid = okSum(o) > 0 && okSum(o) - (o.refunded || 0) >= o.total;
 }
 /* заявку с переводом нельзя принять, пока чеки не проверены и не покрывают сумму */
 const needsCheck = o => o.status === 'request' && o.pay !== 'cash' && (checkOf(o) !== 'ok' || dueSum(o) > 0);
@@ -146,14 +154,16 @@ function menuItems(kid, day = 0) {
     .map(mi => {
       const d = dish(mi.dishId),
         t = m.day === 0 ? taken(kid, mi.dishId) : 0;
-      return { ...mi, dish: d, taken: t, left: Math.max(0, mi.limit - t) };
+      return { ...mi, dish: d, taken: t, left: mi.stop ? 0 : Math.max(0, mi.limit - t) };
     })
     .filter(x => x.dish);
 }
 const winState = k => {
   const n = toMin(S.time);
-  return n < toMin(k.from) ? 'soon' : n >= toMin(k.to) ? 'closed' : 'open';
+  return n < toMin(k.from) ? 'soon' : n >= toMin(k.to) ? 'closed' : k.paused ? 'pause' : 'open';
 };
+/* то же словами: «до 10:00», «закрыто», «пауза», «с 07:00» */
+const winTxt = k => ({ open: 'до ' + k.to, closed: 'закрыто', pause: 'пауза', soon: 'с ' + k.from })[winState(k)];
 const distM = (a, b) =>
   Math.hypot((a.ll[0] - b.ll[0]) * 111320, (a.ll[1] - b.ll[1]) * 111320 * Math.cos((42.875 * Math.PI) / 180));
 const distTxt = m => (m < 1000 ? Math.round(m / 50) * 50 + ' м' : (m / 1000).toFixed(1).replace('.', ',') + ' км');
@@ -162,7 +172,9 @@ const cartSum = kid =>
     Object.entries(S.carts[kid] || {}),
     ([d, q]) => (MENU[kid].today.items.find(i => i.dishId === d)?.price || 0) * q
   );
-const cartCnt = kid => sumBy(Object.values(S.carts[kid] || {}), q => q);
+/* блюда, которых больше нет в сегодняшнем меню, в корзине не считаются */
+const cartCnt = kid =>
+  sumBy(Object.entries(S.carts[kid] || {}), ([d, q]) => (MENU[kid].today.items.some(i => i.dishId === d) ? q : 0));
 /* доставка для новой заявки: бесплатно, если с точки уже набралось нужное число заказов */
 function feeFor(k, pid) {
   if (!k.fee) return 0;
@@ -173,6 +185,8 @@ function kStats(kid) {
   const os = ORDERS.filter(o => o.kid === kid && o.day === 0),
     req = os.filter(o => o.status === 'request'),
     chg = os.filter(o => isActive(o) && o.change && o.change.st === 'wait'), // уточнения, которые ждут ответа кухни
+    refund = os.filter(o => overSum(o) > 0), // кому кухня должна вернуть деньги
+    check = req.filter(o => checkOf(o) === 'wait'),
     real = os.filter(isReal);
   const rev = sumBy(real, o => o.sum),
     cost = sumBy(real, o => sumBy(o.items, i => i.cost * i.qty));
@@ -180,6 +194,8 @@ function kStats(kid) {
     os,
     req,
     chg,
+    refund,
+    check,
     real,
     rev,
     cost,
@@ -198,7 +214,7 @@ function byPoint(kid) {
   const m = {};
   for (const o of ORDERS) {
     if (o.kid !== kid || o.day !== 0 || !isActive(o)) continue;
-    const x = (m[o.pointId] ??= { p: point(o.pointId), orders: 0, por: 0, sum: 0, req: 0 });
+    const x = (m[o.pointId] ??= { p: pointOf(o), orders: 0, por: 0, sum: 0, req: 0 });
     x.orders++;
     x.por += sumBy(o.items, i => i.qty);
     x.sum += o.sum;

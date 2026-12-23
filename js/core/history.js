@@ -59,6 +59,7 @@ function navApply(st) {
   let v = st.cview && kitchen(st.cview.id) ? st.cview : null;
   if (v && v.kind === 'checkout' && !cartCnt(v.id)) v = { kind: 'kitchen', id: v.id };
   S.cview = v;
+  if (v && v.kind === 'checkout') useCo(v.id);
   S.mdoc = st.mdoc != null && MENU[S.kid][st.mdoc] ? st.mdoc : null;
   /* вышли из поиска кнопкой «Назад» — запрос сбрасывается */
   S.qopen = !!st.q;

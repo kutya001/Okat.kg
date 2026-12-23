@@ -30,7 +30,9 @@ function kClients(k) {
       ([id, l]) =>
         `<button class="chip ${f.period === id ? 'on' : ''}" data-act="kclPeriod" data-p="${id}">${l}</button>`
     )
-    .join('')}</div>
+    .join(
+      ''
+    )}<button class="btn sm sec ico csv" data-act="csv" data-w="clients" title="Скачать таблицу" aria-label="Скачать таблицу">${ic('save', 18)}</button></div>
   <div class="kpis k4">${kpi('Клиентов', all.length)}${kpi('Постоянных', all.filter(c => c.n >= (days > 7 ? 4 : 2)).length, `от ${days > 7 ? 4 : 2} заказов`)}${kpi('Новых за неделю', all.filter(c => c.first > -7).length)}${kpi('Средний чек', fmt(orders ? sumBy(all, c => c.sum) / orders : 0) + '<u>сом</u>')}</div>
   <div class="k-bar kcl-bar"><label class="dq">${ic('search', 19)}<input type="search" value="${esc(f.q)}" data-inp="kclQ" placeholder="Имя или телефон" aria-label="Найти клиента"></label>
     <label class="selw">${ic('pin', 18)}<select data-chg="kclF" data-f="point" aria-label="Точка"><option value="all">Все точки</option>${pts.map(p => `<option value="${p.id}" ${f.point === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
@@ -44,7 +46,7 @@ function kClients(k) {
       ? `<div class="tblw"><table class="ctbl"><thead><tr><th>Клиент</th><th class="opt">Точка</th><th>Заказов</th><th>Сумма</th><th class="opt">Средний чек</th><th>Последний</th><th class="opt">Чаще всего</th></tr></thead><tbody>${shown
           .map(
             c =>
-              `<tr data-act="kclient" data-id="${c.id}" tabindex="0"><td><b>${esc(c.name)}</b><small>${c.phone}</small></td><td class="opt">${esc(point(c.pointId).name)}</td><td>${c.n}</td><td>${fmt(c.sum)}</td><td class="opt">${fmt(c.avg)}</td><td>${dayShort(c.last)}</td><td class="opt">${esc(c.top[0].name)}</td></tr>`
+              `<tr data-act="kclient" data-id="${c.id}" tabindex="0"><td><b>${esc(c.name)}</b><small>${c.phone}</small></td><td class="opt">${esc(pointOf(c).name)}</td><td>${c.n}</td><td>${fmt(c.sum)}</td><td class="opt">${fmt(c.avg)}</td><td>${dayShort(c.last)}</td><td class="opt">${esc(c.top[0].name)}</td></tr>`
           )
           .join(
             ''
@@ -77,7 +79,7 @@ SHEETS.kclient = () => {
   const c = clientBook(S.kid, 30).find(x => x.id === S.sheet.id);
   if (!c) return `<h2>Заказов нет</h2>`;
   const tile = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
-  return `<div class="prof"><span class="ava">${esc(c.name[0])}</span><div><b>${esc(c.name)}</b><small>${esc(point(c.pointId).name)}</small></div><a class="rbtn fill" href="tel:${c.phone.replace(/\s/g, '')}" aria-label="Позвонить: ${c.phone}">${ic('phone', 18)}</a></div>
+  return `<div class="prof"><span class="ava">${esc(c.name[0])}</span><div><b>${esc(c.name)}</b><small>${esc(pointOf(c).name)}</small></div><a class="rbtn fill" href="tel:${c.phone.replace(/\s/g, '')}" aria-label="Позвонить: ${c.phone}">${ic('phone', 18)}</a></div>
   <div class="nutr s3">${tile(c.n, pl(c.n, P_ORD))}${tile(fmt(c.sum), 'сом')}${tile(fmt(c.avg), 'средний чек')}</div>
   <div class="ds-tags">${c.top
     .slice(0, 4)

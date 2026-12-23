@@ -18,7 +18,7 @@ function clientApp() {
     bar = topBar({
       back: 1,
       main: tbMain(k.name, `${TYPES[k.type].short}, ${distTxt(distM(p, k))}`),
-      right: `<a class="rbtn" href="tel:${k.phone.replace(/\s/g, '')}" aria-label="Позвонить">${ic('phone', 19)}</a>`,
+      right: `<button class="rbtn fav ${S.fav[k.id] ? 'on' : ''}" data-act="fav" data-id="${k.id}" aria-label="В избранное" aria-pressed="${!!S.fav[k.id]}">${ic('heart', 20)}</button><a class="rbtn" href="tel:${k.phone.replace(/\s/g, '')}" aria-label="Позвонить">${ic('phone', 19)}</a>`,
     });
   } else if (S.cview && S.cview.kind === 'checkout') {
     body = cCheckout(S.cview.id);
@@ -68,8 +68,13 @@ function cSearch() {
       : ''
   }${gs.length ? `<h2 class="cat-h">Блюда</h2><div class="dfeed found">${gs.map(groupCard).join('')}</div>` : ''}${homeCart()}`;
 }
+/* проходит ли заведение фильтр над лентой и картой */
+const byType = k => S.typeFilter === 'all' || (S.typeFilter === 'fav' ? !!S.fav[k.id] : k.type === S.typeFilter);
 const typeChips = () =>
   `<button class="chip ${S.typeFilter === 'all' ? 'on' : ''}" data-act="type" data-t="all">Все</button>` +
+  (Object.keys(S.fav).length
+    ? `<button class="chip ${S.typeFilter === 'fav' ? 'on' : ''}" data-act="type" data-t="fav" aria-label="Избранные">${ic('heart', 16)}</button>`
+    : '') +
   Object.entries(TYPES)
     .map(
       ([id, t]) =>
@@ -82,7 +87,7 @@ const dueTag = k => {
     left = toMin(k.to) - toMin(S.time);
   return ws === 'open'
     ? `<span class="tagc ${left <= 15 ? 'bad' : 'ok'}">${ic('clock', 14)}${left <= 15 ? left + ' мин' : 'до ' + k.to}</span>`
-    : `<span class="tagc">${ic('clock', 14)}${ws === 'closed' ? 'закрыто' : 'с ' + k.from}</span>`;
+    : `<span class="tagc">${ic('clock', 14)}${winTxt(k)}</span>`;
 };
 const feeTag = fee =>
   `<span class="tagc ${fee ? '' : 'ok'}">${ic('truck', 14)}${fee ? fee + ' сом' : 'бесплатно'}</span>`;

@@ -48,7 +48,7 @@ function offerRow(o) {
   const { i, k } = o,
     d = i.dish,
     q = (S.carts[k.id] || {})[d.id] || 0;
-  return `<div class="offer ${o.open ? '' : 'off'}"><button class="of-b" data-act="cdish" data-k="${k.id}" data-id="${d.id}" aria-label="${esc(d.name)}, ${esc(k.name)}: подробнее">${ph(d, 'em')}<span class="of-t"><b>${esc(k.name)}</b><small>${esc(d.name)}${d.w ? ', ' + d.w : ''}</small><small><i class="rate">${k.rating}</i>${distTxt(o.dist)}${o.open ? '' : ', ' + (winState(k) === 'closed' ? 'закрыто' : 'с ' + k.from)}${o.open && i.left > 0 && i.left <= 5 ? `, осталось ${i.left}` : ''}</small></span></button>${addCtl(i, q, o.open)}</div>`;
+  return `<div class="offer ${o.open ? '' : 'off'}"><button class="of-b" data-act="cdish" data-k="${k.id}" data-id="${d.id}" aria-label="${esc(d.name)}, ${esc(k.name)}: подробнее">${ph(d, 'em')}<span class="of-t"><b>${esc(k.name)}</b><small>${esc(d.name)}${d.w ? ', ' + d.w : ''}</small><small><i class="rate">${k.rating}</i>${distTxt(o.dist)}${o.open ? '' : ', ' + winTxt(k)}${o.open && i.left > 0 && i.left <= 5 ? `, осталось ${i.left}` : ''}</small></span></button>${addCtl(i, q, o.open)}</div>`;
 }
 const groupCard = g =>
   `<section class="ogroup" data-key="og-${esc(g.kind)}"><header><h3>${esc(g.kind)}</h3><span>${g.offers.length > 1 ? 'от ' : ''}${som(g.from)}</span></header>${g.offers.map(offerRow).join('')}</section>`;

@@ -14,7 +14,7 @@ function topBar(o) {
     ? o.right || '<span class="tb-sp"></span>'
     : o.qopen
       ? `<button class="rbtn" data-act="qClose" aria-label="Закрыть поиск">${ic('x')}</button>`
-      : `<button class="rbtn tb-s" data-act="qOpen" aria-label="Поиск">${ic('search')}</button>`;
+      : `<button class="rbtn tb-s" data-act="qOpen" aria-label="Поиск">${ic('search')}</button>${bell()}`;
   return `<header class="topbar glass ${o.qopen ? 'q' : ''} ${o.search ? 'has-q' : ''}">${left}<span class="nav-logo">Okat</span>${o.main}${q}${right}</header>`;
 }
 /* середина панели: подпись и главная строка; act — что открыть по нажатию */
@@ -95,7 +95,7 @@ SHEETS.menu = () => {
       `<button class="dr-i" data-act="sheet" data-sheet="points">${ic('pin', 21)}<span>Точка доставки<small>${esc(point(S.me.pointId).name)}</small></span></button>`;
   } else {
     const st = kStats(S.kid),
-      todo = st.req.length + st.chg.length;
+      todo = st.req.length + st.chg.length + st.refund.length;
     head = `<div class="dr-h"><span class="ava">${k.em}</span><div><b>${esc(k.name)}</b><small>Кабинет заведения</small></div></div>`;
     nav =
       KTABS.map(([id, i, l]) => item(id, i, l, S.ktab === id, '', id === 'orders' && todo ? todo : '')).join('') +
@@ -107,5 +107,6 @@ SHEETS.menu = () => {
   <div class="seg role" role="group" aria-label="Кто смотрит"><button class="${client ? 'on' : ''}" data-act="role" data-role="client">Клиент</button><button class="${client ? '' : 'on'}" data-act="role" data-role="kitchen">Кухня${nreq && client ? `<i class="bdg">${nreq}</i>` : ''}</button></div>
   <div class="dr-set"><label class="dr-i">${ic('clock', 21)}<span>Время</span><select data-chg="time" aria-label="Демо-время">${['08:40', '09:52', '10:20'].map(t => `<option ${t === S.time ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
   ${client ? '' : `<label class="dr-i">${ic('store', 21)}<span>Заведение</span><select data-chg="kid" aria-label="Заведение">${KITCHENS.map(x => `<option value="${x.id}" ${x.id === k.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`}
+  ${client ? `<label class="dr-i">${ic('repeat', 21)}<span>Кухня отвечает сама</span><span class="sw"><input type="checkbox" data-chg="auto" ${S.auto ? 'checked' : ''} aria-label="Кухня отвечает сама"><i></i></span></label>` : `<button class="dr-i" data-act="knewOpen">${ic('plus', 21)}<span>Новое заведение</span></button>`}
   <button class="dr-i" data-act="reset">${ic('repeat', 21)}<span>Начать заново</span></button></div>`;
 };

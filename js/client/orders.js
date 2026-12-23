@@ -18,7 +18,19 @@ function orderCard(o) {
     acts = [];
   if (o.day < 0 || o.status === 'delivered' || off) {
     acts.push(`<button class="btn sm sec" data-act="again" data-id="${o.id}">${ic('repeat', 16)}Повторить</button>`);
-    return `<article class="ord past"><div class="o-h"><h3>${esc(k.name)}</h3><span>${o.day < 0 ? dayShort(o.day) : OST[o.status].toLowerCase()}</span></div>${off && o.reason ? `<p class="o-why">${esc(o.reason)}</p>` : ''}<p class="o-items">${items}</p><div class="o-f"><b>${som(o.total)}</b><div class="acts">${acts.join('')}</div></div></article>`;
+    const rv = o.review && REVIEWS.find(r => r.id === o.review),
+      back = overSum(o);
+    const foot =
+      o.status === 'delivered' && o.day >= -2
+        ? rv
+          ? `<div class="o-rate">${stars(rv.stars)}${rv.reply ? '<small>Кухня ответила</small>' : ''}</div>`
+          : `<div class="o-rate ask"><span>Оцените обед</span>${[1, 2, 3, 4, 5].map(n => `<button data-act="rate" data-id="${o.id}" data-n="${n}" aria-label="${n} из 5">★</button>`).join('')}</div>`
+        : back
+          ? `<div class="o-due"><span>Кухня вернёт <b>${som(back)}</b></span></div>`
+          : o.refunded
+            ? `<div class="o-tags"><span class="tagc ok">${ic('check', 14)}Возвращено ${som(o.refunded)}</span></div>`
+            : '';
+    return `<article class="ord past" data-key="ord-${o.id}"><div class="o-h"><h3><button data-act="odet" data-id="${o.id}">${esc(k.name)}</button></h3><span>${o.day < 0 ? dayShort(o.day) : OST[o.status].toLowerCase()}</span></div>${off && o.reason ? `<p class="o-why">${esc(o.reason)}</p>` : ''}<p class="o-items">${items}</p>${foot}<div class="o-f"><b>${som(o.total)}</b><div class="acts">${acts.join('')}</div></div></article>`;
   }
   const chk = checkOf(o),
     bad = chk === 'bad',
@@ -39,6 +51,7 @@ function orderCard(o) {
         : `<span class="tagc">Наличные</span>`
     );
   if (over) tags.push(`<span class="tagc">Переплата ${som(over)}</span>`);
+  if (o.refunded) tags.push(`<span class="tagc ok">${ic('check', 14)}Возвращено ${som(o.refunded)}</span>`);
   if (o.change)
     tags.push(
       o.change.st === 'wait'
@@ -60,7 +73,7 @@ function orderCard(o) {
   }
   const needPay = o.pay !== 'cash' && (due > 0 || bad);
   return `<article class="ord" data-key="ord-${o.id}">
-    <div class="o-h"><h3>${bad && o.status === 'request' ? 'Нужен новый чек' : OST[o.status]}</h3><span>№ ${o.num}</span></div>
+    <div class="o-h"><h3><button data-act="odet" data-id="${o.id}">${bad && o.status === 'request' ? 'Нужен новый чек' : OST[o.status]}${ic('right', 18)}</button></h3><span>№ ${o.num}</span></div>
     <p class="o-k">${esc(k.name)}, ${k.dFrom}–${k.dTo}</p>
     <div class="segs ${o.status === 'request' ? 'wait' : ''}" role="img" aria-label="Шаг ${idx + 1} из 5">${OFLOW.map((s, i) => `<i class="${i <= idx ? 'on' : ''}"></i>`).join('')}</div>
     <p class="o-items">${items}</p>
@@ -78,5 +91,9 @@ function cOrders() {
     past = mine.filter(o => !live.includes(o));
   return `<h1 class="page-h">Заказы</h1>${seg}
   ${live.length ? live.map(orderCard).join('') : `<div class="blank"><div class="blank-em">🍽️</div><b>Сегодня заказов нет</b><button class="btn pri" data-act="tab" data-tab="home">Выбрать обед</button></div>`}
-  ${past.length ? `<h2 class="sub-h">История</h2>${past.map(orderCard).join('')}` : ''}`;
+  ${past.length ? `<h2 class="sub-h">История</h2>${(S.oall ? past : past.slice(0, 6)).map(orderCard).join('')}${!S.oall && past.length > 6 ? `<button class="btn sec block" data-act="oall">Показать все (${past.length})</button>` : ''}` : ''}`;
 }
+A.oall = () => {
+  S.oall = true;
+  render();
+};

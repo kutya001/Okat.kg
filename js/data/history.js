@@ -18,11 +18,12 @@ const lightOrder = o => ({
   pointId: o.pointId,
   items: o.items.map(i => ({ dishId: i.dishId, qty: i.qty, price: i.price, cost: i.cost })),
   total: o.sum,
+  who: { name: o.clientName, phone: o.phone, pointId: o.pointId },
 });
 function past(kid) {
   if (PAST[kid]) return PAST[kid];
   const r = rng(kid.charCodeAt(1) * 977 + 13),
-    ds = DISHES.filter(d => d.kid === kid),
+    ds = SEED_DISHES.filter(d => d.kid === kid),
     of = c => ds.filter(d => c.includes(d.cat)),
     mains = of(['combo', 'first', 'second']),
     sides = of(['salad', 'bake']),
@@ -101,7 +102,15 @@ function clientBook(kid, days) {
   for (const x of all) first[x.clientId] = Math.min(first[x.clientId] ?? 0, x.day);
   for (const x of all) {
     if (x.day <= -days) continue;
-    const c = (m[x.clientId] ??= { ...person(x.clientId), n: 0, sum: 0, last: -99, dishes: {}, orders: [] });
+    const c = (m[x.clientId] ??= {
+      id: x.clientId,
+      ...(person(x.clientId) || x.who),
+      n: 0,
+      sum: 0,
+      last: -99,
+      dishes: {},
+      orders: [],
+    });
     c.n++;
     c.sum += x.total;
     c.last = Math.max(c.last, x.day);

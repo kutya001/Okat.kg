@@ -22,7 +22,7 @@ function mapItems(mode) {
   if (mode === 'client') {
     const me = point(S.me.pointId),
       st = pointStats(me.id),
-      ks = KITCHENS.filter(k => S.typeFilter === 'all' || k.type === S.typeFilter);
+      ks = KITCHENS.filter(byType);
     return {
       flows: ks.filter(k => st.by[k.id]).map(k => ({ a: me, b: k, n: st.by[k.id], color: k.color })),
       pins: [

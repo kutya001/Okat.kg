@@ -215,6 +215,8 @@ const DISHES = [
     ['Компот', 'drink', 30, 8, '🧃', '250 мл', '', [90, 0, 0, 22]],
   ]),
 ];
+/* каталог как он был при загрузке: по нему строится демо-история, чтобы правка блюд её не меняла */
+const SEED_DISHES = DISHES.map(d => ({ ...d }));
 const kitchen = id => KITCHENS.find(k => k.id === id),
   point = id => POINTS.find(p => p.id === id),
   dish = id => DISHES.find(d => d.id === id);

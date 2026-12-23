@@ -2,7 +2,9 @@
 /* ---------- блюда: каталог, себестоимость, фото ---------- */
 const mgOf = d => Math.round(((d.price - d.cost) / Math.max(1, d.price)) * 100);
 function kDishes(k) {
-  const ds = DISHES.filter(d => d.kid === k.id);
+  const ds = DISHES.filter(d => d.kid === k.id && !d.gone);
+  if (!ds.length)
+    return `<div class="blank"><div class="blank-em">🍲</div><b>Блюд пока нет</b><button class="btn pri" data-act="dishNew">Добавить блюдо</button></div>`;
   return `<div class="k-tools"><span class="muted">${ds.length} ${pl(ds.length, P_DISH)}</span><button class="btn pri sm" data-act="dishNew">${ic('plus', 18)}Блюдо</button></div>
   <div class="card dt"><div class="dt-h"><span></span><span>Блюдо</span><span>Себестоимость</span><span>Цена</span><span>Маржа</span><span></span></div>
   ${CATS.flatMap(c => ds.filter(d => d.cat === c.id))
@@ -37,6 +39,7 @@ SHEETS.dish = () => {
      .join('')}</div>
    <div class="emo" role="group" aria-label="Значок, если нет фото">${EMO.map(e => `<button type="button" class="${e === S.sheet.em ? 'on' : ''}" data-act="dishEm" data-e="${e}" aria-label="Значок ${e}">${e}</button>`).join('')}</div>
    <button type="button" class="btn pri block" data-act="dishSave">Сохранить</button>
+   ${S.sheet.id ? `<button type="button" class="btn ghost warn block" data-act="dishDel">Удалить блюдо</button>` : ''}
   </form>`;
 };
 A.dishNew = () => {
@@ -47,6 +50,21 @@ A.dishEdit = d => {
   const x = dish(d.id);
   S.sheet = { type: 'dish', id: d.id, em: x.em, img: x.img || '', tags: [...(x.tags || [])] };
   render();
+};
+/* удалённое блюдо пропадает из каталога, сегодняшнего и будущих меню; в прошлых заказах и отчётах остаётся */
+A.dishDel = () => {
+  const d = dish(S.sheet.id),
+    docs = Object.values(MENU[d.kid]).filter(m => m.day >= 0),
+    was = docs.map(m => m.items);
+  d.gone = 1;
+  docs.forEach(m => (m.items = m.items.filter(i => i.dishId !== d.id)));
+  S.sheet = null;
+  render();
+  toast(`${d.name}: удалено`, () => {
+    delete d.gone;
+    docs.forEach((m, i) => (m.items = was[i]));
+    render();
+  });
 };
 const dishPhUpd = () => {
   const el = $('#dishPh');

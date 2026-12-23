@@ -64,7 +64,7 @@ function mCard(i, m) {
     live = m.day === 0,
     t = live ? taken(d.kid, d.id) : 0,
     mg = i.price > 0 ? Math.round(((i.price - d.cost) / i.price) * 100) : 0;
-  return `<button class="dcard kc" data-act="mEdit" data-id="${d.id}" aria-label="${esc(d.name)}: изменить">${ph(d)}<b>${esc(d.name)}</b><span class="price">${som(i.price)}</span><small>${live ? t + ' / ' : ''}${i.limit} ${pl(i.limit, P_POR)}, <span class="mg ${mg < 35 ? 'lowm' : ''}">${mg}%</span></small></button>`;
+  return `<button class="dcard kc" data-act="mEdit" data-id="${d.id}" aria-label="${esc(d.name)}: изменить">${ph(d)}<b>${esc(d.name)}</b><span class="price">${som(i.price)}</span><small>${i.stop && live ? '<b class="lowm">закончилось</b> ' : ''}${live ? t + ' / ' : ''}${i.limit} ${pl(i.limit, P_POR)}, <span class="mg ${mg < 35 ? 'lowm' : ''}">${mg}%</span></small></button>`;
 }
 function kMenuDoc(k, m) {
   const past = m.day < 0,
@@ -96,7 +96,7 @@ function kMenuDoc(k, m) {
       .join(
         ''
       )}<label class="fld"><small>Мин. заказ, сом</small><input type="number" inputmode="numeric" min="0" step="50" value="${m.min}" data-chg="mmin" ${dis}></label></div>
-    <div class="ae-f">${past ? '' : `<button class="btn main ${m.published ? 'sec' : 'pri'}" data-act="mpub" ${m.items.length ? '' : 'disabled'}>${m.published ? 'Снять' : 'Опубликовать'}</button>`}<button class="btn sec" data-act="mCopy" data-d="${m.day}" ${m.items.length ? '' : 'disabled'}>${ic('copy', 18)}На ${shortDay(copyTarget(m.day))}</button><button class="btn sec ico" data-act="sheet" data-sheet="wa" title="Текст для WhatsApp" aria-label="Текст для WhatsApp" ${m.items.length ? '' : 'disabled'}>${ic('chat', 18)}</button>${live ? `<button class="btn sec ico" data-act="preview" title="Вид клиента" aria-label="Вид клиента">${ic('eye', 18)}</button>` : ''}</div>
+    <div class="ae-f">${past ? '' : `<button class="btn main ${m.published ? 'sec' : 'pri'}" data-act="mpub" ${m.items.length ? '' : 'disabled'}>${m.published ? 'Снять' : 'Опубликовать'}</button>`}<button class="btn sec" data-act="mCopy" data-d="${m.day}" ${m.items.length ? '' : 'disabled'}>${ic('copy', 18)}На ${shortDay(copyTarget(m.day))}</button><button class="btn sec ico" data-act="mWeek" data-d="${m.day}" title="На несколько дней" aria-label="Скопировать на несколько дней" ${m.items.length ? '' : 'disabled'}>${ic('cal', 18)}</button><button class="btn sec ico" data-act="sheet" data-sheet="wa" title="Текст для WhatsApp" aria-label="Текст для WhatsApp" ${m.items.length ? '' : 'disabled'}>${ic('chat', 18)}</button>${live ? `<button class="btn sec ico" data-act="preview" title="Вид клиента" aria-label="Вид клиента">${ic('eye', 18)}</button>` : ''}</div>
   </section>
   <div class="k-tools"><span class="muted">${m.items.length ? `${m.items.length} ${pl(m.items.length, P_DISH)}, ${pn.p} ${pl(pn.p, P_POR)}, ≈ ${som(pn.r)}` : ''}</span>${past ? '' : `<button class="btn pri sm" data-act="sheet" data-sheet="madd">${ic('plus', 18)}Блюдо</button>`}</div>
   ${cats || `<div class="blank"><div class="blank-em">🍽️</div><b>В меню пока пусто</b>${past ? '' : `<button class="btn pri" data-act="sheet" data-sheet="madd">Добавить блюда</button>`}</div>`}
@@ -118,9 +118,16 @@ A.mNew = d => {
   S.mdoc = day;
   render();
 };
+/* копия меню — черновик без отметок «закончилось» и без удалённых блюд */
+const copyMenu = (src, to) => ({
+  ...src,
+  day: to,
+  published: false,
+  items: src.items.filter(i => dish(i.dishId) && !dish(i.dishId).gone).map(({ stop, ...i }) => i),
+});
 function doCopy(from, to) {
   const src = MENU[S.kid][from];
-  MENU[S.kid][to] = { ...src, day: to, published: false, items: src.items.map(i => ({ ...i })) };
+  MENU[S.kid][to] = copyMenu(src, to);
   S.sheet = null;
   S.ktab = 'menu';
   S.mdoc = to;
@@ -141,6 +148,35 @@ A.mCopy = d => {
 A.mCopyOk = () => doCopy(S.sheet.from, S.sheet.to);
 SHEETS.mcopy = () =>
   `<h2>Заменить меню на ${shortDay(S.sheet.to)}?</h2><button class="btn pri block" data-act="mCopyOk">Заменить</button><button class="btn ghost block" data-act="closeSheet">Отмена</button>`;
+/* копия сразу на несколько дней: недельное меню за одно действие */
+A.mWeek = d => {
+  S.sheet = { type: 'mweek', from: +d.d, days: [] };
+  render();
+};
+A.mWeekDay = d => {
+  const a = S.sheet.days,
+    i = a.indexOf(+d.d);
+  if (i < 0) a.push(+d.d);
+  else a.splice(i, 1);
+  render();
+};
+A.mWeekOk = () => {
+  const { from, days } = S.sheet,
+    src = MENU[S.kid][from];
+  days.forEach(to => (MENU[S.kid][to] = copyMenu(src, to)));
+  S.sheet = null;
+  S.mdoc = null;
+  toast(`Скопировано: ${days.length} ${pl(days.length, ['день', 'дня', 'дней'])}`);
+  render();
+};
+SHEETS.mweek = () => {
+  const { from, days } = S.sheet,
+    all = [1, 2, 3, 4, 5, 6, 7].filter(x => x !== from),
+    over = days.filter(x => MENU[S.kid][x] && MENU[S.kid][x].items.length);
+  return `<h2>Скопировать на дни</h2><div class="chips wrap">${all.map(x => `<button class="chip ${days.includes(x) ? 'on' : ''}" data-act="mWeekDay" data-d="${x}" aria-pressed="${days.includes(x)}">${shortDay(x)}</button>`).join('')}</div>
+  ${over.length ? `<p class="fine bad">Заменит меню: ${over.map(shortDay).join('; ')}</p>` : ''}
+  <button class="btn pri block" data-act="mWeekOk" ${days.length ? '' : 'disabled'}>Скопировать</button>`;
+};
 A.mDel = () => {
   delete MENU[S.kid][S.mdoc];
   S.mdoc = null;
@@ -153,6 +189,13 @@ C.mnote = (d, el) => {
 C.mtime = (d, el) => {
   const m = curMenu();
   if (!el.value) return;
+  /* конец не может быть раньше начала */
+  const t = { ...m, [d.f]: el.value };
+  if (toMin(t.from) >= toMin(t.to) || toMin(t.dFrom) >= toMin(t.dTo)) {
+    toast('Время «до» должно быть позже');
+    el.value = m[d.f];
+    return;
+  }
   m[d.f] = el.value;
   if (m.day === 0) kitchen(S.kid)[d.f] = el.value;
   render();
@@ -225,7 +268,7 @@ SHEETS.mitem = () => {
 SHEETS.madd = () => {
   const m = curMenu(),
     has = new Set(m.items.map(i => i.dishId)),
-    rest = DISHES.filter(d => d.kid === S.kid && !has.has(d.id));
+    rest = DISHES.filter(d => d.kid === S.kid && !d.gone && !has.has(d.id));
   return `<h2>Добавить блюда</h2>
   ${
     rest.length
@@ -258,7 +301,7 @@ function waText() {
     L.push('', c.n + ':');
     its.forEach(i => L.push(`• ${dish(i.dishId).name} — ${i.price} сом`));
   });
-  L.push('', `Заявки до ${m.to}, привезём ${m.dFrom}–${m.dTo}.`, 'Заказать в приложении: (ссылка на меню)');
+  L.push('', `Заявки до ${m.to}, привезём ${m.dFrom}–${m.dTo}.`, `Заказать: ${location.href.split(/[?#]/)[0]}`);
   return L.join('\n');
 }
 SHEETS.wa = () =>

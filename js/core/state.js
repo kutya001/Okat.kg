@@ -4,7 +4,10 @@ const S = {
   started: false,
   role: 'client',
   time: '08:40',
-  me: { name: 'Азамат', phone: '+996 555 12 34 56', pointId: 'p1' },
+  me: { name: 'Азамат', phone: '+996 555 12 34 56', pointId: 'p1', office: '', notif: true },
+  fav: {}, // избранные заведения: { id: 1 }
+  auto: false, // демо: кухня сама отвечает на заявки
+  kday: 0, // какой день меню открыт на странице заведения: 0 — сегодня
   ctab: 'home',
   cview: null,
   typeFilter: 'all',
@@ -16,7 +19,8 @@ const S = {
   otab: 'list', // вкладка «Заказы»: list — заказы, stats — статистика
   cstat: '30', // период статистики клиента, дней
   carts: {},
-  co: { comment: '', pay: null, receipt: '' },
+  co: { comment: '', pay: null, receipt: '', rsum: 0 }, // оформление текущей корзины; у каждого заведения своё (coBy)
+  coBy: {},
   lastCart: null,
   lastOrder: null,
   kid: 'k1',

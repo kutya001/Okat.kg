@@ -63,15 +63,15 @@ const chgBtn = o =>
     : '';
 const telLink = o => `<a class="tel" href="tel:${o.phone.replace(/\s/g, '')}">${esc(o.phone)}</a>`;
 function ticket(o) {
-  const p = point(o.pointId),
+  const p = pointOf(o),
     off = !isActive(o);
   return `<article class="tkt st-${o.status}" data-id="${o.id}" ${!off && isDesk() ? 'draggable="true"' : ''}>
-    <div class="tkt-h"><b>№ ${o.num}</b><span>${o.t}</span>${o.isNew ? '<i class="newb" title="Новая"></i>' : ''}${o.edited && o.status === 'request' ? `<span class="tkt-ed" title="Клиент изменил заявку в ${o.edited}">изменена</span>` : ''}${off ? `<span class="pill st-${o.status}" style="margin-left:auto">${STATUS[o.status]}</span>` : payBtn(o)}</div>
+    <div class="tkt-h"><button class="tkt-n" data-act="odet" data-id="${o.id}" aria-label="Заказ № ${o.num} подробно"><b>№ ${o.num}</b></button><span>${o.t}</span>${o.isNew ? '<i class="newb" title="Новая"></i>' : ''}${o.edited && o.status === 'request' ? `<span class="tkt-ed" title="Клиент изменил заявку в ${o.edited}">изменена</span>` : ''}${off ? `<span class="pill st-${o.status}" style="margin-left:auto">${STATUS[o.status]}</span>` : payBtn(o)}</div>
     <div class="tkt-c"><b>${esc(o.clientName)}</b>${telLink(o)}</div>
-    <div class="tkt-p">${ic('pin', 15)}${esc(p.name)}</div>
+    <div class="tkt-p">${ic('pin', 15)}${esc(p.name)}${o.office ? ', ' + esc(o.office) : ''}</div>
     <ul class="tkt-i">${o.items.map(i => `<li><span>${i.qty} ×</span><span>${esc(i.name)}</span><b>${fmt(i.price * i.qty)}</b></li>`).join('')}${o.fee ? `<li><span></span><span>Доставка</span><b>${o.fee}</b></li>` : ''}</ul>
     ${o.comment ? `<p class="tkt-cm">${esc(o.comment)}</p>` : ''}${o.reason ? `<p class="tkt-cm">${esc(o.reason)}</p>` : ''}
-    <div class="tkt-f"><b>${som(o.total)}</b><div class="acts">${o.status === 'request' ? `<button class="btn sm sec x" data-act="rejectAsk" data-id="${o.id}" aria-label="Отклонить заявку № ${o.num}" title="Отклонить">${ic('x', 18)}</button>` : ''}${chgBtn(o)}${nextBtn(o, 'pri')}</div></div>
+    <div class="tkt-f"><b>${som(o.total)}</b><div class="acts">${o.status === 'request' ? `<button class="btn sm sec x" data-act="rejectAsk" data-id="${o.id}" aria-label="Отклонить заявку № ${o.num}" title="Отклонить">${ic('x', 18)}</button>` : ''}${refundBtn(o)}${chgBtn(o)}${nextBtn(o, 'pri')}</div></div>
   </article>`;
 }
 function kOrders(k, st) {
@@ -79,7 +79,7 @@ function kOrders(k, st) {
   if (S.kpoint !== 'all' && !st.os.some(o => o.pointId === S.kpoint)) S.kpoint = 'all';
   const os = st.os.filter(o => S.kpoint === 'all' || o.pointId === S.kpoint);
   const bar = `<div class="k-bar"><div class="vseg" role="group" aria-label="Вид"><button class="${S.kview === 'board' ? 'on' : ''}" data-act="kview" data-v="board" aria-pressed="${S.kview === 'board'}">${ic('grid', 16)}Доска</button><button class="${S.kview === 'table' ? 'on' : ''}" data-act="kview" data-v="table" aria-pressed="${S.kview === 'table'}">${ic('list', 16)}Таблица</button></div>
-   <label class="selw">${ic('pin', 18)}<select data-chg="kpoint" aria-label="Точка доставки"><option value="all">Все точки</option>${pts.map(x => `<option value="${x.p.id}" ${S.kpoint === x.p.id ? 'selected' : ''}>${esc(x.p.name)} (${x.orders})</option>`).join('')}</select></label></div>`;
+   <label class="selw">${ic('pin', 18)}<select data-chg="kpoint" aria-label="Точка доставки"><option value="all">Все точки</option>${pts.map(x => `<option value="${x.p.id}" ${S.kpoint === x.p.id ? 'selected' : ''}>${esc(x.p.name)} (${x.orders})</option>`).join('')}</select></label><div class="k-acts"><button class="btn sm sec" data-act="manual">${ic('plus', 18)}Заказ</button><button class="btn sm sec ico" data-act="csv" data-w="orders" title="Скачать таблицу" aria-label="Скачать таблицу">${ic('save', 18)}</button></div></div>`;
   return bar + (S.kview === 'table' ? kOrdersTable(os) : kOrdersBoard(os));
 }
 function kOrdersBoard(os) {
@@ -102,7 +102,7 @@ function kOrdersBoard(os) {
 const SORTS = {
   num: (a, b) => a.num - b.num,
   client: (a, b) => a.clientName.localeCompare(b.clientName, 'ru') || a.num - b.num,
-  point: (a, b) => point(a.pointId).name.localeCompare(point(b.pointId).name, 'ru') || a.num - b.num,
+  point: (a, b) => pointOf(a).name.localeCompare(pointOf(b).name, 'ru') || a.num - b.num,
   sum: (a, b) => b.total - a.total || a.num - b.num,
   status: (a, b) => Object.keys(STATUS).indexOf(a.status) - Object.keys(STATUS).indexOf(b.status) || a.num - b.num,
 };
@@ -123,23 +123,52 @@ function kOrdersTable(os) {
       ? `<select class="stsel st-${o.status}" data-chg="ordSt" data-id="${o.id}" aria-label="Статус заказа № ${o.num}">${FLOWIDS.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${STATUS[s]}</option>`).join('')}<option value="rejected">Отклонить…</option></select>`
       : `<span class="pill st-${o.status}">${STATUS[o.status]}</span>`;
   const row = o => {
-    const p = point(o.pointId),
+    const p = pointOf(o),
       items = o.items.map(i => esc(i.name) + (i.qty > 1 ? ' × ' + i.qty : '')).join(', ');
-    return `<tr class="${o.isNew ? 'isnew' : ''}" data-id="${o.id}"><td class="c-num"><b>${o.num}</b><small>${o.t}</small></td>
+    return `<tr class="${o.isNew ? 'isnew' : ''}" data-id="${o.id}"><td class="c-num"><button data-act="odet" data-id="${o.id}" aria-label="Заказ № ${o.num} подробно"><b>${o.num}</b></button><small>${o.t}</small></td>
      <td class="c-cl"><b>${esc(o.clientName)}</b><small>${telLink(o)}</small><small class="tc-m">${esc(p.name)}</small><small class="tc-m">${items}</small>${o.comment ? `<small class="cm">${esc(o.comment)}</small>` : ''}</td>
      <td class="tc-d">${esc(p.name)}</td><td class="tc-d c-it">${items}</td><td class="c-sum"><b>${fmt(o.total)}</b></td><td class="tc-d">${isActive(o) ? payBtn(o) : ''}</td><td class="c-st">${stSel(o)}</td>
-     <td class="tc-d c-act">${chgBtn(o)}${nextBtn(o, 'sec')}</td></tr>`;
+     <td class="tc-d c-act">${refundBtn(o)}${chgBtn(o)}${nextBtn(o, 'sec')}</td></tr>`;
   };
   return `<div class="chips tf" data-keep="tf">${[['all', 'Все'], ...FLOW, ['off', 'Отклонены']].map(([id, l]) => (id === 'off' && !cnt(id) ? '' : `<button class="chip ${f === id ? 'on' : ''}" data-act="ktf" data-f="${id}">${l}<b>${cnt(id)}</b></button>`)).join('')}</div>
   <div class="card tcard"><table class="otbl"><thead><tr>${th('num', '№')}${th('client', 'Клиент')}${th('point', 'Точка', 'tc-d')}<th class="tc-d">Состав</th>${th('sum', 'Сумма', 'c-sum')}<th class="tc-d">Оплата</th>${th('status', 'Статус')}<th class="tc-d"></th></tr></thead>
   <tbody>${list.length ? list.map(row).join('') : `<tr><td colspan="8"><p class="empty">Пусто</p></td></tr>`}</tbody>
   <tfoot><tr><td></td><td>${list.length} ${pl(list.length, P_ORD)}</td><td class="tc-d"></td><td class="tc-d"></td><td class="c-sum">${fmt(sumBy(list, o => o.total))}</td><td class="tc-d"></td><td></td><td class="tc-d"></td></tr></tfoot></table></div>`;
 }
+/* что увидит клиент, когда кухня переводит заказ дальше */
+const STNOTE = {
+  confirmed: ['check', 'Заказ принят'],
+  cooking: ['bowl', 'Обед готовится'],
+  delivering: ['truck', 'Обед в пути'],
+  delivered: ['check', 'Обед доставлен. Оцените его'],
+  rejected: ['x', 'Кухня отклонила заявку'],
+};
+/* вернуть деньги: заказ отклонён или отменён после перевода либо стал дешевле */
+const refundBtn = o =>
+  overSum(o)
+    ? `<button class="btn sm amber" data-act="refund" data-id="${o.id}">Вернуть ${som(overSum(o))}</button>`
+    : '';
+A.refund = d => {
+  const o = order(d.id),
+    sum = overSum(o);
+  if (!sum) return;
+  withUndo(
+    [o],
+    () => {
+      o.refunded = (o.refunded || 0) + sum;
+      o.log.push(['refund', S.time]);
+      syncPay(o);
+      noteClient(o, 'repeat', `Вам вернули ${som(sum)}`);
+    },
+    `№ ${o.num}: возврат ${som(sum)} отмечен`
+  );
+};
 function setStatus(o, s, reason) {
   o.status = s;
   o.log.push([s, S.time]);
   o.isNew = false;
   if (reason) o.reason = reason;
+  if (STNOTE[s]) noteClient(o, ...STNOTE[s], reason);
 }
 function moveOrder(o, s) {
   if (!o || o.status === s) {
@@ -157,9 +186,7 @@ function moveOrder(o, s) {
     render();
     return;
   }
-  setStatus(o, s);
-  toast(`№ ${o.num}: ${STATUS[s].toLowerCase()}`);
-  render();
+  withUndo([o], () => setStatus(o, s), `№ ${o.num}: ${STATUS[s].toLowerCase()}`);
 }
 A.ktab = d => {
   S.kq = '';
@@ -200,9 +227,7 @@ A.ordNext = d => {
     nx = NEXT[o.status];
   if (!nx) return;
   if (needsCheck(o)) return A.rcpt(d);
-  setStatus(o, nx[0]);
-  toast(`№ ${o.num}: ${STATUS[nx[0]].toLowerCase()}`);
-  render();
+  withUndo([o], () => setStatus(o, nx[0]), `№ ${o.num}: ${STATUS[nx[0]].toLowerCase()}`);
 };
 A.ordAll = d => {
   const to = NEXT[d.from][0],
@@ -211,9 +236,11 @@ A.ordAll = d => {
         o => o.kid === S.kid && o.day === 0 && o.status === d.from && (S.kpoint === 'all' || o.pointId === S.kpoint)
       )
     );
-  list.forEach(o => setStatus(o, to));
-  toast(`${list.length} ${pl(list.length, P_ORD)}: ${STATUS[to].toLowerCase()}`);
-  render();
+  withUndo(
+    list,
+    () => list.forEach(o => setStatus(o, to)),
+    `${list.length} ${pl(list.length, P_ORD)}: ${STATUS[to].toLowerCase()}`
+  );
 };
 A.ordPaid = d => {
   const o = order(d.id);
@@ -231,14 +258,16 @@ A.reason = d => {
 };
 A.reject = () => {
   const o = order(S.sheet.id);
-  setStatus(o, 'rejected', S.sheet.reason);
+  const why = S.sheet.reason === 'Другое' && S.sheet.own ? S.sheet.own.trim() : S.sheet.reason;
   S.sheet = null;
-  toast(`№ ${o.num} отклонён`);
-  render();
+  withUndo([o], () => setStatus(o, 'rejected', why), `№ ${o.num} отклонён`);
+};
+I.rejOwn = (d, el) => {
+  S.sheet.own = el.value;
 };
 SHEETS.reject = () => {
   const o = order(S.sheet.id);
-  return `<h2>Отклонить № ${o.num}?</h2><div class="pays" style="margin-bottom:14px">${REASONS.map(r => `<button class="chip ${S.sheet.reason === r ? 'on' : ''}" data-act="reason" data-r="${r}">${r}</button>`).join('')}</div><button class="btn block pri" style="background:var(--bad)" data-act="reject">Отклонить</button><button class="btn block ghost" data-act="closeSheet">Отмена</button>`;
+  return `<h2>Отклонить № ${o.num}?</h2>${sentSum(o) > 0 ? `<p class="muted">Клиент уже перевёл ${som(sentSum(o))} — деньги нужно будет вернуть.</p>` : ''}<div class="pays" style="margin-bottom:14px">${REASONS.map(r => `<button class="chip ${S.sheet.reason === r ? 'on' : ''}" data-act="reason" data-r="${r}">${r}</button>`).join('')}</div>${S.sheet.reason === 'Другое' ? `<input class="cmt" data-inp="rejOwn" value="${esc(S.sheet.own || '')}" maxlength="100" placeholder="Причина для клиента" aria-label="Причина для клиента">` : ''}<button class="btn block pri bad" data-act="reject">Отклонить</button><button class="btn block ghost" data-act="closeSheet">Отмена</button>`;
 };
 /* ---------- чек об оплате: кухня смотрит и подтверждает, клиент видит свой ---------- */
 A.rcpt = d => {
@@ -255,7 +284,10 @@ A.rcptOk = () => {
   if (o.status === 'request' && !due) {
     setStatus(o, 'confirmed');
     toast(`№ ${o.num}: оплата подтверждена, заказ принят`);
-  } else toast(`№ ${o.num}: оплата подтверждена${due ? `, ждём доплату ${som(due)}` : ''}`);
+  } else {
+    noteClient(o, 'check', 'Оплата подтверждена', due ? `Осталось доплатить ${som(due)}` : '');
+    toast(`№ ${o.num}: оплата подтверждена${due ? `, ждём доплату ${som(due)}` : ''}`);
+  }
   render();
 };
 A.rcptBad = () => {
@@ -264,6 +296,7 @@ A.rcptBad = () => {
   syncPay(o);
   o.isNew = false;
   S.sheet = null;
+  noteClient(o, 'clip', 'Чек не подошёл, пришлите новый');
   toast(`№ ${o.num}: клиент пришлёт новый чек`);
   render();
 };
@@ -316,13 +349,18 @@ A.kchange = d => {
   S.sheet = { type: 'kchange', id: d.id };
   render();
 };
-A.chgOk = () => {
-  const o = order(S.sheet.id),
-    c = o.change;
+/* принять уточнение: новый состав, комментарий и пересчёт суммы */
+function acceptChange(o) {
+  const c = o.change;
   setItems(o, c.items);
   if (c.note) o.comment = [o.comment, c.note].filter(Boolean).join('. ');
   c.st = 'ok';
   o.log.push(['changed', S.time]);
+  noteClient(o, 'check', 'Кухня приняла изменения', dueSum(o) ? `Доплатите ${som(dueSum(o))}` : '');
+}
+A.chgOk = () => {
+  const o = order(S.sheet.id);
+  acceptChange(o);
   S.sheet = null;
   toast(`№ ${o.num}: заказ изменён`);
   render();
@@ -330,6 +368,7 @@ A.chgOk = () => {
 A.chgNo = () => {
   const o = order(S.sheet.id);
   o.change.st = 'no';
+  noteClient(o, 'x', 'Кухня оставила заказ прежним');
   S.sheet = null;
   toast(`№ ${o.num}: заказ оставлен прежним`);
   render();

@@ -235,6 +235,8 @@ const assert = (c, m) => {
     'repeat fills cart'
   );
   await c('[data-act=back]');
+  await p.waitForTimeout(250);
+  await c('[data-act=back]');
   await c('.tabbar [data-tab=profile]');
   await c('[data-sheet=points]');
   await c('[data-act=setPoint][data-id=p4]');

@@ -8,7 +8,7 @@ function rcard(k, st) {
     open = m.published && winState(k) === 'open';
   const head = `<button class="rc-h" data-act="openK" data-id="${k.id}"><span class="ava">${k.em}</span><span class="rc-t"><b>${esc(k.name)}</b><small>${TYPES[k.type].short}, ${distTxt(distM(me, k))}</small></span><span class="rate">${k.rating}</span></button>`;
   if (!m.published)
-    return `<article class="rcard off" data-key="rc-${k.id}">${head}<p class="rc-more">Меню на сегодня ещё нет</p></article>`;
+    return `<article class="rcard off" data-key="rc-${k.id}">${head}<p class="rc-more">${nextMenu(k.id) ? 'Есть меню на ' + shortDay(nextMenu(k.id)) : 'Меню на сегодня ещё нет'}</p></article>`;
   const all = menuItems(k.id),
     main = i => ['combo', 'second', 'first'].includes(i.dish.cat),
     items = [...all.filter(main), ...all.filter(i => !main(i))],
@@ -40,12 +40,25 @@ function homeCart() {
       : `<button class="cartbtn" data-act="checkout" data-id="${id}"><span class="q">${cartCnt(id)}</span><span class="cb-l">${esc(k.name)}</span><span>${som(total)}</span></button>`
   }</div>`;
 }
+/* строка над лентой: заказ, который сейчас в работе, а если его нет — повтор последнего */
+function homeStrip() {
+  const mine = ORDERS.filter(o => o.clientId === 'me'),
+    live = mine.filter(o => o.day === 0 && isActive(o) && o.status !== 'delivered').pop();
+  if (live)
+    return `<button class="peers strip" data-act="odet" data-id="${live.id}"><span class="ava">${kitchen(live.kid).em}</span><span><b>${OST[live.status]}</b><small>${esc(kitchen(live.kid).name)}, ${kitchen(live.kid).dFrom}–${kitchen(live.kid).dTo}</small></span>${ic('right', 18)}</button>`;
+  if (mine.some(o => o.day === 0)) return '';
+  const last = mine.filter(o => o.status === 'delivered').sort((a, b) => b.day - a.day)[0];
+  if (!last || winState(kitchen(last.kid)) !== 'open' || !MENU[last.kid].today.published) return '';
+  return `<div class="peers strip"><span class="ava">${kitchen(last.kid).em}</span><span><b>${last.items.map(i => esc(i.name)).join(', ')}</b><small>${esc(kitchen(last.kid).name)}, ${dayShort(last.day)}</small></span><button class="btn sm sec" data-act="again" data-id="${last.id}">Повторить</button></div>`;
+}
 function cHome() {
   const p = point(S.me.pointId),
     st = pointStats(p.id),
-    list = KITCHENS.filter(k => S.typeFilter === 'all' || k.type === S.typeFilter);
+    /* сначала те, где сейчас можно заказать, среди них — избранные */
+    can = k => (MENU[k.id].today.published && winState(k) === 'open' ? 0 : 1),
+    list = KITCHENS.filter(byType).sort((a, b) => can(a) - can(b) || (S.fav[b.id] || 0) - (S.fav[a.id] || 0));
   const top = KITCHENS.filter(k => st.by[k.id]).sort((a, b) => st.by[b.id] - st.by[a.id]);
-  return `${
+  return `${homeStrip()}${
     st.total
       ? `<button class="peers" data-act="tab" data-tab="map"><span class="stack">${top
           .slice(0, 5)

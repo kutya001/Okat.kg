@@ -7,6 +7,7 @@ const KTABS = [
   ['dishes', 'bowl', 'Блюда', 0],
   ['reports', 'chart', 'Выручка', 1],
   ['clients', 'users', 'Клиенты', 0],
+  ['reviews', 'star', 'Отзывы', 0],
   ['profile', 'store', 'Заведение', 0],
 ];
 const KTITLE = {
@@ -16,6 +17,7 @@ const KTITLE = {
   dishes: 'Блюда',
   reports: 'Выручка',
   clients: 'Клиенты',
+  reviews: 'Отзывы',
   profile: 'Заведение',
 };
 function kitchenApp() {
@@ -23,7 +25,7 @@ function kitchenApp() {
     st = kStats(S.kid),
     find = searching(),
     on = id => !find && S.ktab === id;
-  const todo = st.req.length + st.chg.length; // заявки и уточнения, которые ждут ответа
+  const todo = st.req.length + st.chg.length + st.refund.length; // заявки, уточнения и возвраты, которые ждут кухню
   const bdg = id => (id === 'orders' && todo ? `<i class="bdg">${todo}</i>` : '');
   const side = KTABS.map(
     ([id, i, l]) =>
@@ -31,7 +33,7 @@ function kitchenApp() {
   ).join('');
   const tabs = KTABS.filter(t => t[3])
     .map(([id, i, l]) => {
-      const a = on(id) || (id === 'menu' && on('dishes')) || (id === 'reports' && on('clients'));
+      const a = on(id) || (id === 'menu' && on('dishes')) || (id === 'reports' && (on('clients') || on('reviews')));
       return `<button class="${a ? 'on' : ''}" data-act="ktab" data-tab="${id}" ${a ? 'aria-current="page"' : ''}>${ic(i, 23)}<span>${l}</span>${bdg(id)}</button>`;
     })
     .join('');
@@ -44,13 +46,14 @@ function kitchenApp() {
         dishes: kDishes,
         reports: kReports,
         clients: kClients,
+        reviews: kReviews,
         profile: kProfile,
       }[S.ktab](k, st);
   const mseg =
     (on('menu') && S.mdoc == null) || on('dishes')
       ? `<div class="mseg only-m"><button class="${on('menu') ? 'on' : ''}" data-act="ktab" data-tab="menu">По дням</button><button class="${on('dishes') ? 'on' : ''}" data-act="ktab" data-tab="dishes">Все блюда</button></div>`
-      : on('reports') || on('clients')
-        ? `<div class="mseg only-m"><button class="${on('reports') ? 'on' : ''}" data-act="ktab" data-tab="reports">Выручка</button><button class="${on('clients') ? 'on' : ''}" data-act="ktab" data-tab="clients">Клиенты</button></div>`
+      : on('reports') || on('clients') || on('reviews')
+        ? `<div class="mseg only-m"><button class="${on('reports') ? 'on' : ''}" data-act="ktab" data-tab="reports">Выручка</button><button class="${on('clients') ? 'on' : ''}" data-act="ktab" data-tab="clients">Клиенты</button><button class="${on('reviews') ? 'on' : ''}" data-act="ktab" data-tab="reviews">Отзывы</button></div>`
         : '';
   const mini = S.kside === 'mini';
   const bar = topBar({

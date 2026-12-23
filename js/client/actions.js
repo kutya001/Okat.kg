@@ -15,6 +15,7 @@ A.type = d => {
 };
 A.openK = d => {
   S.sheet = null;
+  S.kday = 0;
   S.cview = { kind: 'kitchen', id: d.id };
   S.map.sel = null;
   render();
@@ -48,7 +49,12 @@ A.sub = d => {
   render();
   fxBump('.cartbtn .q');
 };
+/* оформление у каждой корзины своё: чек и комментарий одного заведения не попадут в другое */
+function useCo(id) {
+  S.co = S.coBy[id] ??= { comment: '', pay: null, receipt: '', rsum: 0 };
+}
 A.checkout = d => {
+  useCo(d.id);
   S.cview = { kind: 'checkout', id: d.id };
   S.sheet = null;
   render();
@@ -72,6 +78,28 @@ A.submit = () => {
     k = kitchen(kid),
     items = Object.entries(S.carts[kid] || {}).filter(([, q]) => q > 0);
   if (!items.length) return;
+  /* пока клиент оформлял, приём могли закрыть, а порции — разобрать */
+  if (winState(k) !== 'open' || !MENU[kid].today.published) {
+    toast(winState(k) === 'pause' ? 'Кухня приостановила приём' : 'Приём заявок закрыт');
+    render();
+    return;
+  }
+  const cart = S.carts[kid],
+    stock = menuItems(kid);
+  let cutOff = 0;
+  for (const [id, q] of items) {
+    const left = (stock.find(i => i.dishId === id) || { left: 0 }).left;
+    if (q <= left) continue;
+    cutOff++;
+    if (left) cart[id] = left;
+    else delete cart[id];
+  }
+  if (cutOff) {
+    toast('Часть порций разобрали — проверьте корзину');
+    if (!cartCnt(kid)) S.cview = { kind: 'kitchen', id: kid };
+    render();
+    return;
+  }
   const pay = payOf(k);
   if (pay !== 'cash' && !S.co.receipt) {
     toast('Прикрепите чек');
@@ -87,13 +115,17 @@ A.submit = () => {
     status: 'request',
     t: S.time,
     pay,
-    receipt: pay !== 'cash' ? { img: S.co.receipt, t: S.time } : null,
+    receipt: pay !== 'cash' ? { img: S.co.receipt, t: S.time, sum: S.co.rsum } : null,
     comment: S.co.comment.trim(),
+    office: S.me.office,
     fee: feeFor(k, S.me.pointId),
   });
   o.isNew = true;
   delete S.carts[kid];
-  S.co = { comment: '', pay: null, receipt: '' };
+  delete S.coBy[kid];
+  S.co = { comment: '', pay: null, receipt: '', rsum: 0 };
+  noteKitchen(o, 'receipt', `Новая заявка № ${o.num}`);
+  autoKitchen(o);
   S.lastOrder = o.id;
   S.kid = kid;
   S.map.kitchen = null;
@@ -108,11 +140,16 @@ A.submit = () => {
 A.cancel = d => {
   const o = order(d.id);
   if (o.status !== 'request') return;
-  o.status = 'cancelled';
-  o.isNew = false;
-  o.log.push(['cancelled', S.time]);
-  toast('Заявка отменена');
-  render();
+  withUndo(
+    [o],
+    () => {
+      o.status = 'cancelled';
+      o.isNew = false;
+      o.log.push(['cancelled', S.time]);
+      noteKitchen(o, 'x', `№ ${o.num}: клиент отменил заявку`);
+    },
+    'Заявка отменена'
+  );
 };
 /* чек об оплате в корзине; чеки к уже отправленному заказу — в order-edit.js */
 C.coReceipt = (d, el) =>
@@ -121,6 +158,7 @@ C.coReceipt = (d, el) =>
     1200,
     img => {
       S.co.receipt = img;
+      S.co.rsum = cartSum(S.cview.id) + feeFor(kitchen(S.cview.id), S.me.pointId);
       render();
     },
     () => toast('Не получилось открыть файл')
@@ -144,7 +182,30 @@ A.rcScroll = (d, el) => {
   const sc = el.closest('.rc-wrap').querySelector('.rc-scroll');
   sc.scrollBy({ left: +d.dir * sc.clientWidth * 0.8, behavior: FX.off() ? 'auto' : 'smooth' });
 };
+A.cartClear = d => {
+  const old = S.carts[d.id];
+  delete S.carts[d.id];
+  S.cview = { kind: 'kitchen', id: d.id };
+  render();
+  toast('Корзина очищена', () => {
+    S.carts[d.id] = old;
+    render();
+  });
+};
+A.fav = d => {
+  if (S.fav[d.id]) delete S.fav[d.id];
+  else S.fav[d.id] = 1;
+  if (S.typeFilter === 'fav' && !Object.keys(S.fav).length) S.typeFilter = 'all';
+  render();
+  fxBump('.rbtn.fav');
+};
+A.kday = d => {
+  S.kday = +d.d;
+  render();
+};
 A.again = d => {
+  S.sheet = null;
+  S.kday = 0;
   const o = order(d.id),
     k = kitchen(o.kid),
     m = MENU[o.kid].today;
@@ -159,6 +220,9 @@ A.again = d => {
     const mi = menuItems(o.kid).find(x => x.dishId === i.dishId);
     if (mi && mi.left > 0) c[i.dishId] = Math.min(i.qty, mi.left);
   });
+  S.lastCart = o.kid;
   S.cview = { kind: 'kitchen', id: o.kid };
+  if (cartCnt(o.kid) >= sumBy(o.items, i => i.qty) && cartSum(o.kid) >= minFor(k)) return A.checkout({ id: o.kid });
+  toast(cartCnt(o.kid) ? 'Часть блюд сегодня не готовят' : 'Этих блюд сегодня нет');
   render();
 };

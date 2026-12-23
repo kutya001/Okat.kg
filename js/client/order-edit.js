@@ -36,11 +36,15 @@ A.oeSave = () => {
     o.isNew = true;
     o.log.push(['edited', S.time]);
     toast('Заявка изменена');
+    noteKitchen(o, 'edit', `№ ${o.num}: заявка изменена`);
+    autoKitchen(o);
     /* сумма выросла — сразу предлагаем доплатить и прикрепить чек */
     S.sheet = dueSum(o) > 0 ? { type: 'opay', id: o.id } : null;
   } else {
     o.change = { items: { ...map }, note, t: S.time, st: 'wait' };
     toast('Уточнение отправлено кухне');
+    noteKitchen(o, 'edit', `№ ${o.num}: уточнение от клиента`);
+    autoKitchen(o);
     S.sheet = null;
   }
   render();
@@ -103,6 +107,8 @@ C.oReceipt = (d, el) =>
       syncPay(o);
       S.sheet = null;
       toast('Чек отправлен кухне');
+      noteKitchen(o, 'clip', `№ ${o.num}: прислали чек`);
+      autoKitchen(o);
       render();
     },
     () => toast('Не получилось открыть файл')
