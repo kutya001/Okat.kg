@@ -6,7 +6,7 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const URL = process.env.OKAT_URL || 'file://' + path.join(ROOT, 'index.html');
+const URL = process.env.OKAT_URL || 'file://' + path.join(ROOT, 'demo', 'index.html');
 const SHOTS = path.join(ROOT, 'tests', 'shots') + path.sep;
 fs.mkdirSync(SHOTS, { recursive: true });
 

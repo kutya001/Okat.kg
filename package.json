@@ -1,15 +1,16 @@
 {
   "name": "okat.kg",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Okat.kg — обеды на работу: прототип платформы заказа обедов (статический сайт без сборки)",
+  "description": "Okat.kg — обеды в офис: лендинг, приложение на Supabase и демо",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "test": "node tests/smoke.js && node tests/flows.js && node tests/map.js && node tests/history.js && node tests/features.js && node tests/accounts.js && node tests/edits.js && node tests/complete.js",
-    "format": "prettier --write \"js/**/*.js\" \"css/*.css\" \"tests/**/*.js\" index.html"
+    "test": "node tests/server.mjs && node tests/app.mjs && node tests/smoke.js && node tests/flows.js && node tests/map.js && node tests/history.js && node tests/features.js && node tests/accounts.js && node tests/edits.js && node tests/complete.js",
+    "format": "prettier --write \"js/**/*.js\" \"css/*.css\" \"tests/**/*.{js,mjs}\" \"{.,app,demo}/index.html\""
   },
   "devDependencies": {
     "playwright": "^1.48.0",
-    "prettier": "^3.3.0"
+    "prettier": "^3.3.0",
+    "@electric-sql/pglite": "0.6.4"
   }
 }

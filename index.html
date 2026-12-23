@@ -3,99 +3,180 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F3F4F6" />
+    <title>Okat.kg — обеды в офис в Бишкеке</title>
     <meta
       name="description"
-      content="Okat.kg — обеды на работу в Бишкеке: меню кухонь на сегодня, заявка до 10:00, доставка к обеду."
+      content="Каждый заказывает обед сам, а кухня привозит всё в ваше здание одним рейсом. Меню кухонь Бишкека на сегодня, оплата переводом или наличными."
     />
-    <title>Okat.kg — обеды на работу</title>
-
+    <meta name="theme-color" content="#2f5bea" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Okat.kg — обед на весь офис" />
+    <meta property="og:description" content="Каждый заказывает сам, кухня привозит всё одним рейсом." />
+    <meta property="og:url" content="https://kutya001.github.io/Okat.kg/" />
+    <meta property="og:image" content="https://kutya001.github.io/Okat.kg/assets/landing/og.png" />
+    <meta property="og:locale" content="ru_RU" />
     <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
-
-    <!-- Стили: порядок важен, адаптив подключается последним.
-         ?v= — номер выкладки: меняйте его во всех адресах разом, чтобы браузеры не смешали старые и новые файлы -->
-    <link rel="stylesheet" href="css/fonts.css?v=5" />
-    <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css?v=5" />
-    <link rel="stylesheet" href="css/tokens.css?v=5" />
-    <link rel="stylesheet" href="css/chrome.css?v=5" />
-    <link rel="stylesheet" href="css/components.css?v=5" />
-    <link rel="stylesheet" href="css/client.css?v=5" />
-    <link rel="stylesheet" href="css/map.css?v=5" />
-    <link rel="stylesheet" href="css/sheets.css?v=5" />
-    <link rel="stylesheet" href="css/kitchen.css?v=5" />
-    <link rel="stylesheet" href="css/responsive.css?v=5" />
-    <link rel="stylesheet" href="css/features.css?v=5" />
-
-    <!-- Скрипты без сборки: обычные файлы с общей областью видимости, порядок = порядок загрузки -->
-    <script defer src="assets/vendor/leaflet/leaflet.js?v=5"></script>
-    <!-- Помощники и данные -->
-    <script defer src="js/core/utils.js?v=5"></script>
-    <script defer src="js/data/dictionaries.js?v=5"></script>
-    <script defer src="js/data/places.js?v=5"></script>
-    <script defer src="js/data/reviews.js?v=5"></script>
-    <script defer src="js/data/dishes.js?v=5"></script>
-    <script defer src="js/data/menus.js?v=5"></script>
-    <script defer src="js/core/state.js?v=5"></script>
-    <script defer src="js/data/people.js?v=5"></script>
-    <script defer src="js/data/orders.js?v=5"></script>
-    <script defer src="js/data/seed.js?v=5"></script>
-    <script defer src="js/data/history.js?v=5"></script>
-    <!-- Иконки и карта -->
-    <script defer src="js/core/icons.js?v=5"></script>
-    <script defer src="js/map/pins.js?v=5"></script>
-    <script defer src="js/map/real.js?v=5"></script>
-    <script defer src="js/map/scheme.js?v=5"></script>
-    <script defer src="js/map/map.js?v=5"></script>
-    <!-- Ядро: отрисовка, события, история браузера, общие действия -->
-    <script defer src="js/core/morph.js?v=5"></script>
-    <script defer src="js/core/motion.js?v=5"></script>
-    <script defer src="js/core/app.js?v=5"></script>
-    <script defer src="js/core/chrome.js?v=5"></script>
-    <script defer src="js/core/notes.js?v=5"></script>
-    <script defer src="js/core/store.js?v=5"></script>
-    <script defer src="js/core/order-details.js?v=5"></script>
-    <script defer src="js/core/history.js?v=5"></script>
-    <script defer src="js/core/actions.js?v=5"></script>
-    <!-- Экраны клиента -->
-    <script defer src="js/client/welcome.js?v=5"></script>
-    <script defer src="js/client/shell.js?v=5"></script>
-    <script defer src="js/client/home.js?v=5"></script>
-    <script defer src="js/client/dishes.js?v=5"></script>
-    <script defer src="js/client/menu.js?v=5"></script>
-    <script defer src="js/client/cart.js?v=5"></script>
-    <script defer src="js/client/orders.js?v=5"></script>
-    <script defer src="js/client/order-edit.js?v=5"></script>
-    <script defer src="js/client/reviews.js?v=5"></script>
-    <script defer src="js/client/stats.js?v=5"></script>
-    <script defer src="js/client/profile.js?v=5"></script>
-    <script defer src="js/client/map.js?v=5"></script>
-    <script defer src="js/client/points.js?v=5"></script>
-    <script defer src="js/client/auto-kitchen.js?v=5"></script>
-    <script defer src="js/client/actions.js?v=5"></script>
-    <!-- Кабинет кухни -->
-    <script defer src="js/kitchen/shell.js?v=5"></script>
-    <script defer src="js/kitchen/dashboard.js?v=5"></script>
-    <script defer src="js/kitchen/orders.js?v=5"></script>
-    <script defer src="js/kitchen/orders-dnd.js?v=5"></script>
-    <script defer src="js/kitchen/menu.js?v=5"></script>
-    <script defer src="js/kitchen/dishes.js?v=5"></script>
-    <script defer src="js/kitchen/reports.js?v=5"></script>
-    <script defer src="js/kitchen/clients.js?v=5"></script>
-    <script defer src="js/kitchen/reviews.js?v=5"></script>
-    <script defer src="js/kitchen/route.js?v=5"></script>
-    <script defer src="js/kitchen/manual.js?v=5"></script>
-    <script defer src="js/kitchen/export.js?v=5"></script>
-    <script defer src="js/kitchen/search.js?v=5"></script>
-    <script defer src="js/kitchen/profile.js?v=5"></script>
-    <!-- Запуск -->
-    <script defer src="js/main.js?v=5"></script>
+    <link rel="preload" href="assets/fonts/golos-text-cyr.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css?v=6" />
+    <link rel="stylesheet" href="css/landing.css?v=6" />
+    <script defer src="js/landing.js?v=6"></script>
   </head>
-  <body data-role="client">
-    <div id="app"></div>
-    <div id="sheet-root"></div>
-    <div id="toast" role="status" aria-live="polite"></div>
-    <noscript>Для работы Okat.kg включите JavaScript.</noscript>
+  <body>
+    <header class="hero">
+      <nav class="top" aria-label="Главное меню">
+        <a class="logo" href="./">Okat</a>
+        <a class="top-l" href="#kitchen">Кухням</a>
+        <a class="top-l" href="demo/">Демо</a>
+        <a class="top-in" href="app/" data-app>Войти</a>
+      </nav>
+      <div class="hero-in">
+        <div class="hero-t">
+          <h1>Обед на&nbsp;весь офис</h1>
+          <p>Каждый выбирает себе сам. Кухня привозит всё в&nbsp;ваше здание одним рейсом.</p>
+          <div class="cta">
+            <a class="b b-w" href="app/#new" data-app>Заказать обед</a>
+            <a class="b b-o" href="app/#kitchen" data-app-k>Я готовлю обеды</a>
+          </div>
+        </div>
+        <div class="house">
+          <div class="wall" id="wall" aria-hidden="true"></div>
+          <div class="door">
+            <p class="tally" id="tally" role="status"><b>4 заказа</b> из здания, доставка 40&nbsp;сом</p>
+            <div class="tray" id="tray" role="group" aria-label="Попробуйте: выберите обед в своё окно">
+              <button type="button" data-d="🍚" aria-label="Плов" aria-pressed="false">🍚</button>
+              <button type="button" data-d="🍜" aria-label="Лагман" aria-pressed="false">🍜</button>
+              <button type="button" data-d="🥟" aria-label="Манты" aria-pressed="false">🥟</button>
+              <button type="button" data-d="🥗" aria-label="Салат" aria-pressed="false">🥗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="day" aria-labelledby="day-h">
+        <h2 id="day-h">Одно утро с&nbsp;двух сторон</h2>
+        <p class="lead">Время каждая кухня ставит сама. Обычно день идёт так.</p>
+        <div class="clock" role="table" aria-label="Как проходит день">
+          <div class="c-r c-h" role="row">
+            <span role="columnheader"></span><span role="columnheader">7:00</span
+            ><span role="columnheader">до 10:00</span><span role="columnheader">10:00</span
+            ><span role="columnheader">12:00</span>
+          </div>
+          <div class="c-r you" role="row">
+            <b role="rowheader">Вы</b><span role="cell" data-t="7:00">Смотрите меню кухонь и цены</span
+            ><span role="cell" data-t="до 10:00">Отправляете заявку, при переводе прикладываете чек</span
+            ><span role="cell" data-t="10:00">Видите, что заказ принят и готовится</span
+            ><span role="cell" data-t="12:00">Обедаете</span>
+          </div>
+          <div class="c-r cook" role="row">
+            <b role="rowheader">Кухня</b><span role="cell" data-t="7:00">Публикует меню и число порций</span
+            ><span role="cell" data-t="до 10:00">Проверяет чеки и принимает заявки</span
+            ><span role="cell" data-t="10:00">Готовит по списку: сколько чего</span
+            ><span role="cell" data-t="12:00">Развозит по адресам с листом доставки</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="eat" aria-labelledby="eat-h">
+        <figure class="shot-p">
+          <img
+            src="assets/landing/client.webp"
+            width="780"
+            height="1560"
+            loading="lazy"
+            alt="Телефон: лента кухонь с блюдами, ценами и корзиной"
+          />
+        </figure>
+        <div>
+          <h2 id="eat-h">Не ждать, когда соберут список</h2>
+          <ul>
+            <li><b>Все кухни рядом в одной ленте.</b> Блюда, цены, калории и сколько порций осталось.</li>
+            <li>
+              <b>Чем больше коллег, тем дешевле.</b> Кухня может возить бесплатно, когда из здания набралось несколько
+              заказов. Счётчик виден сразу.
+            </li>
+            <li>
+              <b>Передумали — поправьте.</b> До подтверждения заявку можно изменить или отменить, после — отправить
+              кухне уточнение.
+            </li>
+            <li><b>Имена остаются между вами и кухней.</b> Коллеги видят только число заказов.</li>
+          </ul>
+          <a class="b b-a" href="app/#new" data-app>Заказать обед</a>
+        </div>
+      </section>
+
+      <section class="cooks" id="kitchen" aria-labelledby="cook-h">
+        <div class="cooks-t">
+          <h2 id="cook-h">Кухням: заказы не&nbsp;теряются в&nbsp;чате</h2>
+          <div class="chat" aria-hidden="true">
+            <p>мне плов, 2 этаж</p>
+            <p>и мне! только без лука</p>
+            <p>а манты ещё есть?</p>
+            <p>перевёл, чек выше ⬆️</p>
+          </div>
+          <p class="lead">То же самое в Okat: у каждого заказа есть номер, адрес, состав и отметка об оплате.</p>
+        </div>
+        <figure class="shot-k">
+          <img
+            src="assets/landing/kitchen.webp"
+            width="1920"
+            height="1200"
+            loading="lazy"
+            alt="Кабинет кухни: доска заказов со столбцами «Заявки», «Приняты», «Готовятся», «В пути»"
+          />
+          <figcaption>Экран из демо, люди и заказы вымышлены</figcaption>
+        </figure>
+        <dl>
+          <div>
+            <dt>Меню за минуту</dt>
+            <dd>
+              Скопируйте вчерашнее, поправьте цены и порции, опубликуйте. Текст для группы в WhatsApp соберётся сам.
+            </dd>
+          </div>
+          <div>
+            <dt>Чек рядом с заказом</dt>
+            <dd>
+              Клиент переводит на ваш номер MBank, О!Деньги или Bakai и прикладывает чек. Вы сверяете и принимаете.
+            </dd>
+          </div>
+          <div>
+            <dt>Прибыль по каждому блюду</dt>
+            <dd>Укажите себестоимость — выручка и маржа посчитаются за день, неделю и месяц.</dd>
+          </div>
+        </dl>
+        <a class="b b-w" href="app/#kitchen" data-app-k>Добавить заведение</a>
+      </section>
+
+      <section class="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Коротко о&nbsp;важном</h2>
+        <details>
+          <summary>Кому я плачу?</summary>
+          <p>
+            Кухне напрямую: переводом на её номер или наличными при получении. Okat деньги не принимает и не хранит.
+          </p>
+        </details>
+        <details>
+          <summary>Что, если кухня не примет заявку?</summary>
+          <p>Вы увидите причину. Если успели перевести деньги, кухня возвращает их и отмечает возврат в заказе.</p>
+        </details>
+        <details>
+          <summary>Можно заказать после закрытия приёма?</summary>
+          <p>В приложении — нет: кухня уже считает порции. Позвоните ей, и если порции есть, она внесёт заказ сама.</p>
+        </details>
+        <details>
+          <summary>Когда моя кухня появится у клиентов?</summary>
+          <p>После проверки администратором Okat. Блюда и меню можно заполнять, не дожидаясь её.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <a class="logo" href="./">Okat</a>
+      <span>Бишкек</span>
+      <a href="app/" data-app>Приложение</a>
+      <a href="demo/">Демо без регистрации</a>
+    </footer>
   </body>
 </html>
